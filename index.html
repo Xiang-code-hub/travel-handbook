@@ -192,7 +192,9 @@ body.has-pocket #main{padding-bottom:150px}body.pocket-open #main{padding-bottom
 #dayDrop div{flex:1;min-width:0;border:2px dashed var(--pri);border-radius:12px;text-align:center;padding:12px 2px;font-size:13px;font-weight:700}
 #dayDrop div.over{background:var(--pri);color:#fff}
 .it-grip{display:block;width:100%;margin-top:6px;padding:8px 0;border-radius:8px;background:var(--chip);text-align:center;font-size:17px;line-height:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.card.it.dragging{opacity:.4}.card.it.moved .tm{animation:movedFlash 2.2s ease 3}@keyframes movedFlash{35%{background:#ffe08a;border-radius:8px}}
+#pkDrop{position:fixed;left:8px;right:8px;bottom:calc(62px + env(safe-area-inset-bottom));max-width:544px;margin:0 auto;height:70px;z-index:55;display:flex;align-items:center;justify-content:center;border:3px dashed var(--pri);border-radius:16px;background:var(--card);font-weight:700;box-shadow:0 -4px 14px rgba(31,43,66,.25)}#pkDrop.over{background:var(--pri);color:#fff}
 .card.it.drop-before{box-shadow:0 -5px 0 0 var(--shu)}.card.it.drop-after{box-shadow:0 5px 0 0 var(--shu)}.empty.drop-after{outline:3px dashed var(--shu)}
+body.pocket-open #undoBar{bottom:calc(200px + env(safe-area-inset-bottom))!important}
 #undoBar{position:fixed;left:12px;right:12px;bottom:calc(122px + env(safe-area-inset-bottom));z-index:50;max-width:536px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#262a33;color:#fff;border-radius:12px;padding:10px 12px;font-size:14px}
 #undoBar span{flex:1}#undoBar button{border:0;border-radius:8px;background:#fff;color:#262a33;padding:6px 14px;font-weight:700}
 </style>
@@ -1116,6 +1118,22 @@ function moveItin(id,to){
   if(it.status==='booked'||it.status==='done')ask(`「${it.place}」${it.status==='booked'?'已預約':'已完成'}，移動後時間會改變。確定要移動嗎？`,'移動').then(ok=>{if(ok)apply()});
   else apply();
 }
+/* 拖回口袋：可以復原，已預約或已完成的先問一次 */
+function dropToPocket(id){
+  const it=S.itinerary.find(i=>i.id===id);if(!it)return;
+  const apply=()=>{
+    const item=clone(it),had=S.wish.find(w=>w.itinId===id),prev=had&&clone(had),ids=new Set(S.wish.map(w=>w.id));
+    backToPocket(id);
+    $('#toast').style.display='none';
+    showUndo('已放回景點口袋',()=>{
+      if(!S.itinerary.some(i=>i.id===id))S.itinerary.push(item);
+      S.wish=S.wish.filter(w=>ids.has(w.id)).map(w=>prev&&w.id===prev.id?prev:w);
+      ui.day=item.day;commit();
+    });
+  };
+  if(it.status==='booked'||it.status==='done')ask(`「${it.place}」${it.status==='booked'?'已預約':'已完成'}，確定要從行程移除、放回口袋嗎？`,'放回口袋').then(ok=>{if(ok)apply()});
+  else apply();
+}
 /* ---- 拖拉 ---- */
 function dragStart(ev,chip){
   const w=S.wish.find(x=>x.id===chip.dataset.id);if(!w)return;
@@ -1133,19 +1151,23 @@ function dragBegin(){
   const bar=document.createElement('div');bar.id='dayDrop';
   let h='';for(let d=1;d<=Math.min(10,dayCount());d++)h+=`<div data-dd="${d}">Day ${d}</div>`;
   bar.innerHTML=h;document.body.appendChild(bar);
+  const ub=$('#undoBar');if(ub)ub.style.display='none';
+  if(it){const z=document.createElement('div');z.id='pkDrop';z.textContent='📌 拖到這裡，放回景點口袋';document.body.appendChild(z)}
   DRAG.timer=setInterval(()=>{
     if(!DRAG||!DRAG.on)return;
-    const low=innerHeight-190;
-    if(DRAG.y>low&&DRAG.y<innerHeight-70)scrollBy(0,12);else if(DRAG.y<150&&DRAG.y>80)scrollBy(0,-12);else return;
+    /* 拖行程時底部是放回口袋的位置，往下捲的感應區要讓開 */
+    const low=innerHeight-(DRAG.it?230:190),high=innerHeight-(DRAG.it?140:70);
+    if(DRAG.y>low&&DRAG.y<high)scrollBy(0,12);else if(DRAG.y<150&&DRAG.y>80)scrollBy(0,-12);else return;
     dragAim();
   },30);
 }
-const clearAim=()=>$$('.drop-before,.drop-after,#dayDrop .over').forEach(e=>e.classList.remove('drop-before','drop-after','over'));
+const clearAim=()=>$$('.drop-before,.drop-after,#dayDrop .over,#pkDrop.over').forEach(e=>e.classList.remove('drop-before','drop-after','over'));
 function dragAim(){
   clearAim();DRAG.to=null;
   const el=document.elementFromPoint(DRAG.x,DRAG.y);if(!el)return;
   const dd=el.closest('#dayDrop [data-dd]');
   if(dd){dd.classList.add('over');DRAG.to={day:+dd.dataset.dd};return}
+  if(DRAG.it){const z=el.closest('#pkDrop,#pocket');if(z){const t=$('#pkDrop');if(t)t.classList.add('over');DRAG.to={pocket:true};return}}
   if(el.closest('#pocket'))return;
   const cards=$$('#main .card.it').filter(c=>!(DRAG.it&&c.dataset.it===DRAG.it.id));
   if(!cards.length){const em=el.closest('#main');if(em){const e=$('#main .empty');if(e)e.classList.add('drop-after');DRAG.to={day:ui.day}}return}
@@ -1161,10 +1183,10 @@ function dragEnd(drop){
   const d=DRAG;DRAG=null;
   if(!d.on)return;
   clearInterval(d.timer);clearAim();
-  ['#dragGhost','#dayDrop'].forEach(s=>{const e=$(s);if(e)e.remove()});
+  ['#dragGhost','#dayDrop','#pkDrop'].forEach(s=>{const e=$(s);if(e)e.remove()});
   PK_EAT_CLICK=true;setTimeout(()=>{PK_EAT_CLICK=false},60);
   $$('.card.it.dragging').forEach(c=>c.classList.remove('dragging'));
-  if(d.it){if(drop&&d.to)moveItin(d.it.id,d.to);return}
+  if(d.it){if(drop&&d.to)d.to.pocket?dropToPocket(d.it.id):moveItin(d.it.id,d.to);return}
   const w=S.wish.find(x=>x.id===d.w.id);
   if(!drop||!d.to||!w||!inPocket(w))return;
   const li=S.itinerary.filter(i=>i.day===d.to.day).sort(byTime);
@@ -2288,7 +2310,7 @@ function vItin(){
     const dn=li.filter(x=>x.status==='done').length,tot=li.filter(x=>x.status!=='skip').length;
     if(dn)h+=`<div class="h2"><span>今日完成</span><span>${dn}/${tot}</span></div>`;
   }
-  if(li.length)h+='<div class="muted" style="font-size:12px;margin:6px 2px">按住 ⠿ 拖動可以換順序或換天，時間會自動估算，有誤再按 ✎ 修改。</div>';
+  if(li.length)h+='<div class="muted" style="font-size:12px;margin:6px 2px">按住 ⠿ 拖動可以換順序、換天或放回口袋，時間會自動估算，有誤再按 ✎ 修改。</div>';
   if(li.length>1)h+='<div class="h2"><span>本日通勤與負荷</span><span id="commuteTotal"></span></div>';
   h+=li.length?li.map((i,k)=>itinCard(i)+(k<li.length-1?legTag(i,li[k+1]):'')).join(''):'<div class="empty">這天還沒有行程<br>按右下角 ＋ 新增</div>';
   return h;
