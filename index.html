@@ -197,6 +197,40 @@ body.has-pocket #main{padding-bottom:150px}body.pocket-open #main{padding-bottom
 body.pocket-open #undoBar{bottom:calc(200px + env(safe-area-inset-bottom))!important}
 #undoBar{position:fixed;left:12px;right:12px;bottom:calc(122px + env(safe-area-inset-bottom));z-index:50;max-width:536px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#262a33;color:#fff;border-radius:12px;padding:10px 12px;font-size:14px}
 #undoBar span{flex:1}#undoBar button{border:0;border-radius:8px;background:#fff;color:#262a33;padding:6px 14px;font-weight:700}
+[hidden]{display:none!important}
+nav button{min-width:0;min-height:56px}
+.toolrow{flex-wrap:wrap}
+.hero{background:linear-gradient(135deg,#fffdf8,#e6eefb)}
+.hero-t{font-size:20px;font-weight:800;color:var(--ai)}
+.hero-big{font-size:17px;font-weight:700;margin:8px 0}.hero-big span{font-size:40px;color:var(--shu);margin-right:2px}
+.stats{display:flex;gap:8px}.stats div{flex:1;text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 0;font-size:12px;color:var(--sub)}.stats b{display:block;font-size:20px;color:var(--tx)}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+.qa{border:1px solid var(--bd);background:var(--card);border-radius:6px;padding:8px 0;font-size:12px;color:var(--tx)}.qa b{display:block;font-size:20px;font-weight:400}
+.dash{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}.dash>.card{margin:0;min-width:0}
+@media(min-width:640px){.dash{grid-template-columns:1fr 1fr}.dash>.wide{grid-column:1/-1}}
+button.card.tap{display:block;width:100%;text-align:left;color:var(--tx);font:inherit}
+.dh{font-size:12.5px;font-weight:800;color:var(--ai);letter-spacing:.06em;margin-bottom:6px}
+.num{font-size:26px;font-weight:800}.num small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
+.line{display:flex;gap:8px;width:100%;text-align:left;border:0;border-top:1px solid var(--bd);background:none;color:var(--tx);font:inherit;font-size:14px;padding:9px 0;min-height:40px}
+.line .lt{flex:0 0 auto;min-width:44px;color:var(--sub);font-size:13px}.line.now{background:var(--mark)}
+.wxrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.wxc{flex:1 0 64px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);font-size:12px;padding:6px 2px}.wxc b{display:block;font-size:22px;font-weight:400}.wxc small{display:block;color:var(--sub)}
+.offbar{background:#fff4d6;font-size:13px}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px}.filters button{flex:0 0 auto;height:36px;padding:0 12px;border:1px solid #c9d5e6;border-radius:18px;background:#fffdf8;color:var(--ai);font-size:13px}.filters button.on{background:var(--ai);color:#fff}
+.task{display:flex;gap:10px;align-items:flex-start}.task input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;margin-top:2px}.task .grow{min-width:0}.task .tt{font-weight:700;margin-bottom:4px}.task.done .tt{text-decoration:line-through;opacity:.55}
+.kv{display:flex;gap:8px;font-size:13.5px;padding:2px 0}.kv .muted{flex:0 0 84px}.kv span:last-child{min-width:0;word-break:break-word}
+.att{display:block;width:100%;max-height:260px;object-fit:contain;margin-bottom:6px}.attpdf{font-size:22px;padding:10px 0}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.thumbs{display:flex;gap:6px;overflow-x:auto;margin-top:8px}.thumbs img{height:88px;border-radius:6px;flex:0 0 auto}
+.payrow{display:flex;align-items:center;gap:8px;margin-top:6px}.payrow span{flex:1}.payrow input{width:130px;margin:0}
+body.noscroll{overflow:hidden}
+#mapv{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.mp-head{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card)}.mp-head b{flex:1}
+.mp-days{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;background:var(--card);flex:0 0 auto}.mp-days button{flex:0 0 auto;height:34px;padding:0 12px;border:1px solid var(--bd);border-radius:17px;background:var(--card);color:var(--tx);font-size:13px}.mp-days button.on{border-color:var(--ai);background:var(--chip);font-weight:700}.mp-days i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#mp_map{flex:1 1 55%;min-height:220px;z-index:0}
+#mp_list{flex:0 1 38%;overflow-y:auto;padding:4px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card)}
+.pin{width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}.pin.hotel{background:#fff;width:30px;height:30px;font-size:15px}
+.dot{display:inline-flex;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center}
 </style>
 <meta name="robots" content="noindex"><script>try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}</script></head>
 <body>
@@ -208,6 +242,7 @@ body.pocket-open #undoBar{bottom:calc(200px + env(safe-area-inset-bottom))!impor
 <main id="main"></main>
 <button class="fab" id="fab" aria-label="新增">＋</button>
 <nav id="nav">
+  <button data-tab="home"><b>🏠</b>首頁</button>
   <button data-tab="itin"><b>🗓️</b>行程</button>
   <button data-tab="split"><b>💴</b>分帳</button>
   <button data-tab="budget"><b>📊</b>預算</button>
@@ -237,16 +272,16 @@ function defaultState(){
       {id:uid(),day:1,time:'11:10',place:'桃園機場 → 岡山機場',transport:'飛機',note:'去程航班，建議 09:00 前抵達機場',mapUrl:'',budget:{category:'交通',amount:0,currency:'TWD'}},
       {id:uid(),day:5,time:'07:15',place:'大阪（關西機場）→ 桃園機場',transport:'飛機',note:'回程航班，請提早出發前往機場',mapUrl:'',budget:{category:'交通',amount:0,currency:'TWD'}}
     ],
-    expenses:[],checklist:[],info:[],mine:[],wish:[],art:[]};
+    expenses:[],checklist:[],info:[],mine:[],wish:[],art:[],files:[],diary:[]};
 }
 let S=null;
 function load(){
-  try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(valid(d)){d.checklist=d.checklist||[];d.info=d.info||[];d.mine=d.mine||[];d.wish=d.wish||[];d.art=d.art||[];return d}}}catch(e){}
+  try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(valid(d)){d.checklist=d.checklist||[];d.info=d.info||[];d.mine=d.mine||[];d.wish=d.wish||[];d.art=d.art||[];d.files=d.files||[];d.diary=d.diary||[];return d}}}catch(e){}
   return defaultState();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('這支手機的儲存空間不足，這次的修改沒有存下來')}}
 function valid(d){return d&&typeof d==='object'&&d.trip&&typeof d.trip.startDate==='string'&&typeof d.trip.endDate==='string'&&Number(d.trip.rate)>0&&Array.isArray(d.members)&&d.members.length>0&&d.members.every(m=>m&&m.id&&typeof m.name==='string')&&Array.isArray(d.itinerary)&&Array.isArray(d.expenses)}
-const ui={tab:'itin',day:1,ckTab:'prep'};
+const ui={tab:'home',day:1,ckTab:'prep'};
 let Q='';
 
 /* ---------- 工具 ---------- */
@@ -262,7 +297,8 @@ const toCents=(amt,cur)=>Math.round((+amt||0)/(cur==='TWD'?S.trip.rate:1));
 const T=c=>'NT$'+nf(Math.round(c*S.trip.rate));
 const J=c=>'¥'+nf(c);
 const money=c=>`${J(c)}（≈${T(c)}）`;
-const orig=(a,cur)=>cur==='JPY'?'¥'+nf(a):'NT$'+nf(a);
+const CUR_SIGN={JPY:'¥',TWD:'NT$',USD:'US$',KRW:'₩',EUR:'€'};
+const orig=(a,cur)=>(CUR_SIGN[cur]||cur+' ')+nf(a);
 const catOf=c=>CATS.includes(c)?c:'其他';
 /* ---------- 口語化搜尋：同義詞、日期與時段、模糊比對 ---------- */
 const NORM=s=>String(s==null?'':s).normalize('NFKC').toLowerCase().replace(/[\s\u3000,.，。、！？!?・·\-—_()（）「」『』:：;；~～]/g,'');
@@ -356,7 +392,7 @@ const expHit=e=>{
 };
 function anyMatch(){
   if(!S)return true;
-  return S.itinerary.some(itinHit)||S.expenses.some(expHit)||(S.checklist||[]).some(c=>hit([c.text,c.group]))||(S.wish||[]).some(w=>hit([w.text,w.note]))||(S.mine||[]).some(c=>hit([c.text]))||(S.info||[]).some(c=>hit([c.title,c.type,c.addr,c.ref,c.note,c.when,c.phone]));
+  return S.itinerary.some(itinHit)||S.expenses.some(expHit)||(S.checklist||[]).some(c=>hit([c.text,c.group]))||(S.wish||[]).some(w=>hit([w.text,w.note]))||(S.mine||[]).some(c=>hit([c.text]))||(S.info||[]).some(c=>infoHit(c));
 }
 function setQuery(v){
   Q=String(v||'').trim();
@@ -369,24 +405,39 @@ const transIcon=t=>/飛|機/.test(t)?'✈️':/地鐵|電車|JR|新幹線|火車
 const mapLink=i=>/^https?:\/\//i.test(i.mapUrl||'')?i.mapUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(i.place);
 
 /* ---------- 分帳運算 ---------- */
-function split(e){
-  const total=toCents(e.amount,e.currency);
-  if(e.personal)return mem(e.payerId)?{[e.payerId]:total}:{};
-  const ids=Object.keys(e.shares||{}).filter(id=>mem(id));
-  if(!ids.length)return {};
-  let w=ids.map(id=>e.splitMode==='equal'?1:Math.max(0,+e.shares[id]||0));
+/* 每筆支出記下當時匯率：jpyRate＝1 日圓幾台幣，twdRate＝1 單位原幣幾台幣。
+   沒有記錄的舊支出用 legacyRate（第一次改匯率前保存的值），之後改匯率不會動到舊帳 */
+const jpyRateOf=e=>+e.jpyRate||S.trip.legacyRate||S.trip.rate;
+const twdRateOf=e=>e.currency==='TWD'?1:e.currency==='JPY'?jpyRateOf(e):+e.twdRate||0;
+const expYen=e=>e.currency==='JPY'?Math.round(+e.amount||0):Math.round((+e.amount||0)*twdRateOf(e)/jpyRateOf(e));
+const expTwd=e=>Math.round((+e.amount||0)*twdRateOf(e));
+/* 依權重分配整數金額，除不盡的零頭給小數最大的人 */
+function alloc(total,ids,w){
   let sw=w.reduce((a,b)=>a+b,0);
   if(sw<=0){w=w.map(()=>1);sw=w.length}
-  const raw=w.map(x=>total*x/sw), fl=raw.map(Math.floor);
+  const raw=w.map(x=>total*x/sw),fl=raw.map(Math.floor);
   let rem=total-fl.reduce((a,b)=>a+b,0);
   raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rem>0){fl[i]++;rem--}});
   const out={};ids.forEach((id,i)=>out[id]=fl[i]);return out;
 }
+function split(e){
+  const total=expYen(e);
+  if(e.personal)return mem(e.payerId)?{[e.payerId]:total}:{};
+  const ids=Object.keys(e.shares||{}).filter(id=>mem(id));
+  if(!ids.length)return {};
+  return alloc(total,ids,ids.map(id=>e.splitMode==='equal'?1:Math.max(0,+e.shares[id]||0)));
+}
+/* 誰實際付了多少（日圓）。多人付款時 payers 記的是各自付的原幣金額 */
+function paidBy(e){
+  const ids=!e.personal&&e.payers?Object.keys(e.payers).filter(id=>mem(id)&&+e.payers[id]>0):[];
+  if(!ids.length)return mem(e.payerId)?{[e.payerId]:expYen(e)}:{};
+  return alloc(expYen(e),ids,ids.map(id=>+e.payers[id]));
+}
 function balances(){
   const net={};S.members.forEach(m=>net[m.id]=0);
   S.expenses.forEach(e=>{
-    const sh=split(e);if(!Object.keys(sh).length)return;
-    if(e.payerId in net)net[e.payerId]+=toCents(e.amount,e.currency);
+    const sh=split(e),pb=paidBy(e);if(!Object.keys(sh).length||!Object.keys(pb).length)return;
+    for(const id in pb)if(id in net)net[id]+=pb[id];
     for(const id in sh)if(id in net)net[id]-=sh[id];
   });return net;
 }
@@ -421,13 +472,16 @@ function transfers(net){
 }
 function breakdown(e){
   if(e.personal)return '<div class="ln">個人花費・不分攤</div>';
-  const sh=split(e),pn=esc(mName(e.payerId));let h='';
+  const sh=split(e),pb=paidBy(e),multi=Object.keys(pb).length>1,pn=esc(mName(e.payerId));
+  const both=v=>`${J(v)}（≈NT$${nf(Math.round(v*jpyRateOf(e)))}）`;
+  let h=multi?`<div class="ln">實際付款：${Object.keys(pb).map(id=>`${esc(mName(id))} ${J(pb[id])}`).join('、')}</div>`:'';
   S.members.forEach(m=>{
     if(m.removed&&!(m.id in sh))return;
     const n=esc(m.name);
     if(!(m.id in sh))h+=`<div class="ln muted">${n}　未參與，不用付</div>`;
-    else if(m.id===e.payerId)h+=`<div class="ln">${n}　自己的份 ${money(sh[m.id])}</div>`;
-    else h+=`<div class="ln"><b>${n}</b> 付給 <b>${pn}</b>　${money(sh[m.id])}</div>`;
+    else if(multi)h+=`<div class="ln">${n}　應負擔 ${both(sh[m.id])}</div>`;
+    else if(m.id===e.payerId)h+=`<div class="ln">${n}　自己的份 ${both(sh[m.id])}</div>`;
+    else h+=`<div class="ln"><b>${n}</b> 付給 <b>${pn}</b>　${both(sh[m.id])}</div>`;
   });return h;
 }
 
@@ -746,7 +800,7 @@ function placeOf(i){
 }
 const geoKey=p=>p.trim().toLowerCase();
 const geoRaw=i=>{const p=placeOf(i);if(i.geo&&i.geoP===p)return i.geo;return GEO[geoKey(p)]||null};
-const geoOf=i=>{const g=geoRaw(i),s=matchSpot(i);if(s&&(!g||g.miss||Math.hypot((s.lat-g.lat)*111,(s.lon-g.lon)*91)>1.5))return{lat:s.lat,lon:s.lon};return g};
+const geoOf=i=>{if(i.loc)return i.loc;const ad=i.addr&&GEO[geoKey(i.addr)];if(ad&&!ad.miss)return ad;const g=geoRaw(i),s=matchSpot(i);if(s&&(!g||g.miss||Math.hypot((s.lat-g.lat)*111,(s.lon-g.lon)*91)>1.5))return{lat:s.lat,lon:s.lon};return g};
 const GEOQ=[],GEOP=new Set();let geoBusy=false;
 function wantGeo(place){if(NO_NET)return;
   const k=geoKey(place);if(!k||k.length<2||NOGEO.test(place.trim()))return;
@@ -1010,6 +1064,8 @@ function showUndo(msg,undo){
 function scheduleWish(w,day,time){
   const rec={id:uid(),day,time,place:w.text,transport:w.transport||'',note:w.note||'',mapUrl:'',status:'tbd',budget:{category:w.category||'其他',amount:w.cost||0,currency:'JPY'}};
   if(w.stay)rec.stay=w.stay;
+  if(w.addr)rec.addr=w.addr;
+  if(w.loc)rec.loc=w.loc;
   S.itinerary.push(rec);
   w.added=true;w.addedDay=day;w.itinId=rec.id;
   ui.day=day;commit();
@@ -1028,7 +1084,7 @@ function backToPocket(id){
   let w=S.wish.find(x=>x.itinId===id);
   if(!w){w={id:uid(),votes:{},created:Date.now()};S.wish.push(w)}
   const b=i.budget||{};
-  Object.assign(w,{text:i.place,note:i.note||'',transport:i.transport||'',category:b.currency==='JPY'?b.category||'':'',cost:b.currency==='JPY'?+b.amount||0:0,stay:+i.stay||0,time:i.time||'',day:0,added:false});
+  Object.assign(w,{text:i.place,note:i.note||'',transport:i.transport||'',category:b.currency==='JPY'?b.category||'':'',cost:b.currency==='JPY'?+b.amount||0:0,stay:+i.stay||0,time:i.time||'',day:0,added:false,addr:i.addr||'',loc:i.loc||null});
   delete w.itinId;delete w.addedDay;
   S.itinerary=S.itinerary.filter(x=>x.id!==id);
   PK_OPEN=true;commit();toast('已放回景點口袋');
@@ -1219,7 +1275,7 @@ document.addEventListener('click',ev=>{if(PK_EAT_CLICK){ev.stopPropagation();ev.
 /* ---------- 清單／重要資訊／旅行中模式／天氣 ---------- */
 const CK_GROUPS=['證件票券','衣物','電子用品','藥品盥洗','伴手禮','其他'];
 const CK_SEED=[['證件票券','護照（效期 6 個月以上）'],['證件票券','機票／電子登機證'],['證件票券','日幣現金與信用卡'],['證件票券','訂房確認與住宿地址'],['證件票券','旅遊保險／不便險'],['證件票券','入境申報 Visit Japan Web（出發前填好）'],['電子用品','網卡或 eSIM（出發前開通）'],['電子用品','手機充電器與行動電源'],['電子用品','轉接頭（日本插座與台灣相同，電器請確認支援 100V）'],['衣物','保暖外套（日本冬天約 0–10°C）'],['衣物','暖暖包、圍巾、手套'],['衣物','好走的鞋子'],['衣物','雨具／折疊傘'],['藥品盥洗','常備藥與個人藥品'],['藥品盥洗','盥洗用品與保養品'],['其他','折疊購物袋（伴手禮用）']];
-const INFO_TYPES=['航班','住宿','交通','門票','聯絡','其他'];
+const INFO_TYPES=['航班','住宿','交通','門票','聯絡','集合地點','常用地址','其他'];
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 function ckSeed(){
   let t=Date.now();
@@ -1238,21 +1294,14 @@ function infoSeed(){
   ].forEach(([type,title,when,addr,phone,ref,note])=>S.info.push({id:uid(),type,title,when,addr,phone,ref,url:'',note,created:t++}));
   commit();toast('已加入範本，請補上實際資料');
 }
-function toggleCk(id,val){
-  const me=myMember();if(!me)return;
-  const c=S.checklist.find(x=>x.id===id);if(!c)return;
-  c.by=c.by||{};c.by[me.id]=val;
-  if(D.mode==='db'){D.base.set('meta/ck_'+id,sj(c));fbWrite(D.db.doc(fbPath('meta/ck_'+id)).update({['by.'+me.id]:val}))}else save();
-  render();
-}
 const voteCount=w=>Object.values(w.votes||{}).filter(Boolean).length;
-function subtabs(){return `<div class="subtabs"><button class="${ui.ckTab==='wish'?'':'on'}" data-act="cktab" data-v="prep">準備清單</button><button class="${ui.ckTab==='wish'?'on':''}" data-act="cktab" data-v="wish">想去景點投票</button></div>`}
+function subtabs(){return `<div class="subtabs"><button class="${ui.ckTab==='wish'?'':'on'}" data-act="cktab" data-v="prep">任務清單</button><button class="${ui.ckTab==='wish'?'on':''}" data-act="cktab" data-v="wish">投票</button></div>`}
 function vCheck(){return subtabs()+(ui.ckTab==='wish'?vWish():vCheck0())}
 function toggleVote(id){
   const me=myMember();if(!me)return;
   const w=S.wish.find(x=>x.id===id);if(!w)return;
   w.votes=w.votes||{};const val=!w.votes[me.id];w.votes[me.id]=val;
-  if(D.mode==='db'){D.base.set('meta/wish_'+id,sj(w));fbWrite(D.db.doc(fbPath('meta/wish_'+id)).update({['votes.'+me.id]:val}))}else save();
+  if(D.mode==='db'){D.base.set('meta/wish_'+id,sj(w));fbWrite(()=>D.db.doc(fbPath('meta/wish_'+id)).update({['votes.'+me.id]:val}),'投票：'+w.text)}else save();
   render();
 }
 function vWish(){
@@ -1263,17 +1312,18 @@ function vWish(){
   if(!list.length)h+='<div class="empty">還沒有想去的地方<br>按右下角 ＋ 新增</div>';
   list.forEach(w=>{
     const v=voteCount(w),names=act.filter(m=>w.votes&&w.votes[m.id]).map(m=>esc(m.name)).join('、');
-    h+=`<div class="card ${inPocket(w)?'':'is-done'}"><div class="row"><b class="grow">${hl(w.text)}</b><button class="ed" data-act="edit-wish" data-id="${esc(w.id)}" aria-label="編輯">✎</button></div>${w.note?`<div class="nt">${hl(w.note)}</div>`:''}<div class="row" style="margin-top:6px;gap:8px"><button class="btn sm ${me&&w.votes&&w.votes[me.id]?'pri':''}" data-act="vote" data-id="${esc(w.id)}" ${me?'':'disabled'}>👍 想去 ${v}</button>${!inPocket(w)?`<span class="muted" style="font-size:12.5px">已加入 Day ${esc(w.addedDay||'')}</span>`:`<button class="btn sm" data-act="wish-add" data-id="${esc(w.id)}">加入行程</button>`}</div>${names?`<div class="muted" style="font-size:12px;margin-top:4px">${names}</div>`:''}</div>`;
+    h+=`<div class="card ${inPocket(w)?'':'is-done'}"><div class="row"><b class="grow">${hl(w.text)}</b>${w.kind?`<span class="chip">${esc(w.kind)}</span>`:''}<button class="ed" data-act="edit-wish" data-id="${esc(w.id)}" aria-label="編輯">✎</button></div>${w.note?`<div class="nt">${hl(w.note)}</div>`:''}<div class="row" style="margin-top:6px;gap:8px"><button class="btn sm ${me&&w.votes&&w.votes[me.id]?'pri':''}" data-act="vote" data-id="${esc(w.id)}" ${me?'':'disabled'}>👍 想去 ${v}</button>${!inPocket(w)?`<span class="muted" style="font-size:12.5px">已加入 Day ${esc(w.addedDay||'')}</span>`:`<button class="btn sm" data-act="wish-add" data-id="${esc(w.id)}">加入行程</button>`}</div>${names?`<div class="muted" style="font-size:12px;margin-top:4px">${names}</div>`:''}</div>`;
   });
   return h;
 }
 function wishForm(id){
   const o=id?S.wish.find(x=>x.id===id):{text:'',note:''};if(!o)return;
   sheet(id?'編輯想去的地方':'新增想去的地方',`
-  <label class="f">地點<input class="in" name="text" required value="${esc(o.text)}" placeholder="例：岡山後樂園"></label>
+  <label class="f">地點或活動<input class="in" name="text" required value="${esc(o.text)}" placeholder="例：岡山後樂園"></label>
+  <label class="f">類型<select class="in" name="kind">${opt([['景點','景點'],['餐廳','餐廳'],['活動','活動']],o.kind||'景點')}</select></label>
   <label class="f">備註（選填）<textarea class="in" name="note" placeholder="為什麼想去、聽誰推薦">${esc(o.note||'')}</textarea></label>`,
-  fd=>{const text=fd.get('text').trim();if(!text)return false;const note=fd.get('note').trim();
-    if(id){o.text=text;o.note=note}else S.wish.push({id:uid(),text,note,votes:{},created:Date.now()});commit()},
+  fd=>{const text=fd.get('text').trim();if(!text)return false;const note=fd.get('note').trim(),kind=fd.get('kind');
+    if(id){o.text=text;o.note=note;o.kind=kind}else S.wish.push({id:uid(),text,note,kind,votes:{},created:Date.now()});commit()},
   id?()=>{S.wish=S.wish.filter(x=>x.id!==id);commit()}:null);
 }
 function wishAdd(id){
@@ -1281,81 +1331,6 @@ function wishAdd(id){
   const n=dayCount(),days=Array.from({length:n},(_,k)=>[String(k+1),`Day ${k+1}　${md(k+1)}`]);
   sheet('加入行程：'+esc(w.text),`<label class="f">加到哪一天<select class="in" name="day">${opt(days,String(w.day||ui.day))}</select></label><label class="f">時間（選填）<input class="in" type="time" name="time" value="${esc(w.time||'')}"></label>`,
   fd=>{scheduleWish(w,+fd.get('day'),fd.get('time')||'')});
-}
-function vCheck0(){
-  const me=myMember(),act=S.members.filter(m=>!m.removed);
-  const all=S.checklist.slice().sort((a,b)=>CK_GROUPS.indexOf(a.group)-CK_GROUPS.indexOf(b.group)||(a.created||0)-(b.created||0));
-  const items=Q?all.filter(c=>hit([c.text,c.group])):all;
-  let h='';
-  if(!me&&act.length>1)h+='<div class="card muted" style="font-size:13px">請先點右上角的人像按鈕輸入你的名字，才能勾選自己的項目。</div>';
-  if(!all.length)h+='<div class="empty">還沒有共同清單<br><br><button class="btn pri" data-act="ck-seed">加入建議清單</button></div>';
-  else{
-    const done=me?all.filter(c=>c.by&&c.by[me.id]).length:0;
-    h+=`<div class="card"><div class="row"><b class="grow">我的準備進度</b><span>${done}/${all.length}</span></div><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div><div class="muted" style="font-size:12px;margin-top:6px">${act.map(m=>`${esc(m.name)} ${all.filter(c=>c.by&&c.by[m.id]).length}/${all.length}`).join('・')}</div></div>`;
-    let last='';
-    items.forEach(c=>{
-      if(c.group!==last){last=c.group;h+=`<div class="h2"><span>${esc(c.group)}</span></div>`}
-      const n=act.filter(m=>c.by&&c.by[m.id]).length;
-      h+=`<div class="card ckrow"><label class="grow"><input type="checkbox" data-ckt="${esc(c.id)}" ${me&&c.by&&c.by[me.id]?'checked':''} ${me?'':'disabled'}><span>${hl(c.text)}</span></label><span class="muted" style="font-size:12px">${n}/${act.length}</span><button class="ed" data-act="edit-ck" data-id="${esc(c.id)}" aria-label="編輯">✎</button></div>`;
-    });
-  }
-  const mine=S.mine.slice().filter(c=>!Q||hit([c.text])).sort((a,b)=>(a.created||0)-(b.created||0));
-  h+='<div class="h2"><span>我的清單（只有我看得到）</span></div>';
-  h+=mine.length?mine.map(c=>`<div class="card ckrow"><label class="grow"><input type="checkbox" data-mt="${esc(c.id)}" ${c.done?'checked':''}><span ${c.done?'style="text-decoration:line-through;opacity:.6"':''}>${hl(c.text)}</span></label><button class="ed" data-act="edit-mine" data-id="${esc(c.id)}" aria-label="編輯">✎</button></div>`).join(''):'<div class="muted" style="font-size:13px">按右下角 ＋ 並勾選「只有我看得到」，可以記伴手禮、個人採購清單。</div>';
-  return h;
-}
-function ckForm(id){
-  const mineItem=id&&S.mine.find(x=>x.id===id),sh=id&&S.checklist.find(x=>x.id===id);
-  const o=sh||mineItem||{text:'',group:'其他'};
-  sheet(id?'編輯清單項目':'新增清單項目',`
-  <label class="f">項目<input class="in" name="text" required value="${esc(o.text)}" placeholder="例：護照、買給同事的伴手禮"></label>
-  ${mineItem?'':`<label class="f">分類<select class="in" name="group">${opt(CK_GROUPS.map(g=>[g,g]),o.group||'其他')}</select></label>`}
-  ${id?'':'<label class="chk2"><input type="checkbox" name="priv">只有我看得到（私人清單，例如要買給誰的伴手禮）</label>'}`,
-  fd=>{
-    const text=(fd.get('text')||'').trim();if(!text)return false;
-    if(id){if(mineItem)mineItem.text=text;else if(sh){sh.text=text;sh.group=fd.get('group')||sh.group}}
-    else if(fd.get('priv'))S.mine.push({id:uid(),kind:'ck',text,done:false,created:Date.now()});
-    else S.checklist.push({id:uid(),text,group:fd.get('group')||'其他',by:{},created:Date.now()});
-    commit();
-  },id?()=>{S.checklist=S.checklist.filter(x=>x.id!==id);S.mine=S.mine.filter(x=>x.id!==id);commit()}:null);
-}
-function vInfo(){
-  const items=S.info.slice().filter(c=>!Q||hit([c.title,c.type,c.addr,c.ref,c.note,c.when,c.phone])).sort((a,b)=>INFO_TYPES.indexOf(a.type)-INFO_TYPES.indexOf(b.type)||(a.created||0)-(b.created||0));
-  let h='<div class="card muted" style="font-size:12.5px">放航班、住宿、訂位代號、聯絡方式等，所有人都看得到。<b>請不要填護照號碼、信用卡或任何帳號密碼。</b></div>';
-  if(!S.info.length)h+='<div class="empty">還沒有資料<br><br><button class="btn pri" data-act="info-seed">加入範本（航班、住宿、緊急電話）</button></div>';
-  let last='';
-  items.forEach(c=>{
-    if(c.type!==last){last=c.type;h+=`<div class="h2"><span>${esc(c.type)}</span></div>`}
-    const u=safeUrl(c.url);
-    h+=`<div class="card"><div class="row"><b class="grow">${hl(c.title)}</b><button class="ed" data-act="edit-info" data-id="${esc(c.id)}" aria-label="編輯">✎</button></div>`
-     +(c.when?`<div class="muted" style="font-size:13px">🕒 ${hl(c.when)}</div>`:'')
-     +(c.addr?`<div style="margin-top:4px">📍 ${hl(c.addr)}</div><div class="row" style="margin-top:4px;gap:8px"><button class="btn sm" data-act="copy" data-t="${esc(c.addr)}">複製地址</button><a class="ailink" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.addr)}" target="_blank" rel="noopener">開啟導航</a></div>`:'')
-     +(c.phone?`<div style="margin-top:4px">📞 <b>${hl(c.phone)}</b> <button class="btn sm" data-act="copy" data-t="${esc(c.phone)}">複製</button> <a class="ailink" href="tel:${esc(c.phone)}">撥打</a></div>`:'')
-     +(c.ref?`<div style="margin-top:6px">🔖 代號 <b>${hl(c.ref)}</b> <button class="btn sm" data-act="copy" data-t="${esc(c.ref)}">複製</button></div>`:'')
-     +(u?`<div style="margin-top:4px"><a class="ailink" href="${esc(u)}" target="_blank" rel="noopener">開啟連結</a></div>`:'')
-     +(c.note?`<div class="nt">${hl(c.note)}</div>`:'')+'</div>';
-  });
-  return h;
-}
-function infoForm(id){
-  const o=id?S.info.find(x=>x.id===id):{type:'航班',title:'',when:'',addr:'',phone:'',ref:'',url:'',note:''};
-  if(!o)return;
-  sheet(id?'編輯資訊':'新增資訊',`
-  <label class="f">類型<select class="in" name="type">${opt(INFO_TYPES.map(t=>[t,t]),o.type)}</select></label>
-  <label class="f">名稱<input class="in" name="title" required value="${esc(o.title)}" placeholder="例：去程航班、大阪住宿"></label>
-  <label class="f">時間（自由填寫）<input class="in" name="when" value="${esc(o.when||'')}" placeholder="例：12/31 11:10 起飛"></label>
-  <label class="f">地址<input class="in" name="addr" value="${esc(o.addr||'')}" placeholder="可一鍵複製、開導航"></label>
-  <label class="f">電話<input class="in" name="phone" inputmode="tel" value="${esc(o.phone||'')}"></label>
-  <label class="f">訂位／訂單代號<input class="in" name="ref" value="${esc(o.ref||'')}"></label>
-  <label class="f">連結（http 開頭）<input class="in" type="url" name="url" value="${esc(o.url||'')}"></label>
-  <label class="f">備註<textarea class="in" name="note">${esc(o.note||'')}</textarea></label>
-  <div class="muted" style="font-size:12px;margin-top:8px">請不要填護照號碼、信用卡或任何帳號密碼。</div>`,
-  fd=>{
-    const rec={type:fd.get('type'),title:fd.get('title').trim(),when:fd.get('when').trim(),addr:fd.get('addr').trim(),phone:fd.get('phone').trim(),ref:fd.get('ref').trim(),url:fd.get('url').trim(),note:fd.get('note').trim()};
-    if(!rec.title)return false;
-    if(id)Object.assign(o,rec);else S.info.push({id:uid(),created:Date.now(),...rec});
-    commit();
-  },id?()=>{S.info=S.info.filter(x=>x.id!==id);commit()}:null);
 }
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let AUTO_DAY=false;
@@ -1384,14 +1359,22 @@ function tripBanner0(){
 const WX_KEY='hb-wx-v1';let WX={};try{WX=JSON.parse(localStorage.getItem(WX_KEY)||'{}')}catch(e){}
 const wxIcon=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':c<=86?'🌨️':'⛈️';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const wxKey=()=>{const n=dayCount();return ymd(dayDate(1))+'~'+ymd(dayDate(n))+'@'+todayStr()};
-const wxOf=d=>{const c=WX[wxKey()];return c&&c.d?c.d[ymd(dayDate(d))]:null};
+const wxKey=()=>{const n=dayCount();return 'v2:'+ymd(dayDate(1))+'~'+ymd(dayDate(n))+'@'+todayStr()};
+const WX_AREAS={okayama:['岡山',34.67,133.92],osaka:['大阪',34.69,135.50]};
+/* 看當天行程大多在哪一區；沒有可判斷的地點就沿用前一天 */
+function dayArea(d){
+  const spots=S.itinerary.filter(i=>i.day===d&&i.status!=='skip').sort(byTime).map(matchSpot).filter(Boolean);
+  if(!spots.length)return d>1?dayArea(d-1):'okayama';
+  const osaka=spots.filter(s=>s.area==='osaka').length;
+  return osaka*2===spots.length?spots[spots.length-1].area:osaka*2>spots.length?'osaka':'okayama';
+}
+const wxOf=d=>{const c=WX[wxKey()];return c&&c.d?c.d[dayArea(d)+'|'+ymd(dayDate(d))]:null};
 const wxMini=d=>{const w=wxOf(d);return w?' '+wxIcon(w.code):''};
 function wxLine(d){
   const w=wxOf(d);if(!w)return '';
   const t=`${Math.round(w.hi)}° / ${Math.round(w.lo)}°`;
   const extra=w.src==='預報'?`降雨機率 ${w.pop==null?'—':w.pop+'%'}`:`去年同期${w.rain>0.5?'，當天有降雨':''}（僅供參考）`;
-  return `<div class="wx">${wxIcon(w.code)} <b>${t}</b>　<span class="muted">${extra}</span></div>`;
+  return `<div class="wx">${wxIcon(w.code)} ${WX_AREAS[dayArea(d)][0]} <b>${t}</b>　<span class="muted">${extra}</span></div>`;
 }
 let wxBusy=false;
 async function ensureWeather(){
@@ -1400,25 +1383,27 @@ async function ensureWeather(){
   if(c&&Date.now()-c.t<6*36e5)return;
   wxBusy=true;
   const n=dayCount(),days=[];for(let i=1;i<=n;i++)days.push(ymd(dayDate(i)));
-  const lat=34.67,lon=133.92,out={};let ok=false;
+  const out={};let ok=false;
   try{
+    for(const [area,[,lat,lon]] of Object.entries(WX_AREAS)){
     const today=pd(todayStr()),limit=new Date(today.getTime()+15*864e5);
     const inFc=d=>pd(d)>=today&&pd(d)<=limit;
     const fc=days.filter(inFc),hist=days.filter(d=>!inFc(d));
     if(fc.length){
       const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&start_date=${fc[0]}&end_date=${fc[fc.length-1]}`);
-      if(r.ok){const j=await r.json();j.daily.time.forEach((d,i)=>{out[d]={code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],pop:j.daily.precipitation_probability_max[i],src:'預報'}});ok=true}
+      if(r.ok){const j=await r.json();j.daily.time.forEach((d,i)=>{out[area+'|'+d]={code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],pop:j.daily.precipitation_probability_max[i],src:'預報'}});ok=true}
     }
     if(hist.length){
       const ly=d=>{const x=pd(d);x.setFullYear(x.getFullYear()-1);return ymd(x)};
       const r=await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&start_date=${ly(hist[0])}&end_date=${ly(hist[hist.length-1])}`);
-      if(r.ok){const j=await r.json(),map={};j.daily.time.forEach((d,i)=>{map[d]={code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],rain:j.daily.precipitation_sum[i]}});hist.forEach(d=>{const m=map[ly(d)];if(m&&m.hi!=null)out[d]={...m,src:'去年同期'}});ok=true}
+      if(r.ok){const j=await r.json(),map={};j.daily.time.forEach((d,i)=>{map[d]={code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],rain:j.daily.precipitation_sum[i]}});hist.forEach(d=>{const m=map[ly(d)];if(m&&m.hi!=null)out[area+'|'+d]={...m,src:'去年同期'}});ok=true}
+    }
     }
   }catch(e){}
-  WX[key]={t:ok?Date.now():Date.now()-6*36e5+3e5,d:out};
+  WX={};WX[key]={t:ok?Date.now():Date.now()-6*36e5+3e5,d:out};
   try{localStorage.setItem(WX_KEY,JSON.stringify(WX))}catch(e){}
   wxBusy=false;
-  if(ui.tab==='itin')render();
+  if(ui.tab==='itin'||ui.tab==='home')render();
 }
 
 const SOS_PHRASES=[['助けてください','請幫幫我'],['救急車をお願いします','請叫救護車'],['警察を呼んでください','請叫警察'],['病院に行きたいです','我想去醫院'],['パスポートをなくしました','我弄丟護照了'],['財布を落としました','我掉了錢包'],['この住所までお願いします','請載我到這個地址（給司機）']];
@@ -1439,7 +1424,7 @@ function sosPanel(){
 let CALC={};
 function calcPanel(){
   const est=S.itinerary.reduce((s,i)=>s+(i.budget&&catOf(i.budget.category)==='購物'?toCents(i.budget.amount,i.budget.currency):0),0);
-  const act=S.expenses.reduce((s,e)=>s+(catOf(e.category)==='購物'?toCents(e.amount,e.currency):0),0);
+  const act=S.expenses.reduce((s,e)=>s+(catOf(e.category)==='購物'?expYen(e):0),0);
   panel('🧮 購物算盤',`
    <label class="f">標價（日圓）<input class="in" id="cx_price" type="number" inputmode="decimal" min="0" placeholder="例：5980"></label>
    <div class="row"><label class="f grow">標價是<select class="in" id="cx_inc"><option value="1">含稅價</option><option value="0">未稅價</option></select></label><label class="f grow">稅率 %<input class="in" id="cx_rate" type="number" step="any" min="0" value="10"></label></div>
@@ -1596,10 +1581,24 @@ async function smartAsk(){
 const FB_CONFIG={apiKey:"AIzaSyAJ54IoADTIGDcdPdQ9CmYE1o_ot2Chl1U",authDomain:"travel-handbook-5a9eb.firebaseapp.com",projectId:"travel-handbook-5a9eb",storageBucket:"travel-handbook-5a9eb.firebasestorage.app",messagingSenderId:"138808503102",appId:"1:138808503102:web:2456b1f665ab2eef2dda6f"};
 const FB_TRIP='D6v4TDL1n0DI94sFdUMjl-GA';
 let UID=null;
-const D={mode:'loading',db:null,base:new Map(),remote:{trip:null,itin:new Map(),exp:new Map(),pers:new Map(),ck:new Map(),info:new Map(),wish:new Map(),art:new Map()},got:{trip:false,itin:false,exp:false,pers:false},pending:0,empty:false};
+const D={mode:'loading',db:null,base:new Map(),remote:{trip:null,itin:new Map(),exp:new Map(),pers:new Map(),ck:new Map(),info:new Map(),wish:new Map(),art:new Map(),att:new Map(),diary:new Map()},got:{trip:false,itin:false,exp:false,pers:false},pending:0,failed:[],empty:false};
 const sj=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,key)=>(o[key]=x[key],o),{}):x);
 const clone=o=>JSON.parse(JSON.stringify(o));
-function syncText(){return D.mode==='db'?(D.pending?'☁ 同步中…':'☁ 已同步'):'僅存本機（未連線）'}
+function syncText(){
+  if(D.mode!=='db')return '僅存本機（未連線）';
+  if(D.failed.length)return `⚠ 同步失敗 ${D.failed.length} 筆`;
+  const off=navigator.onLine===false;
+  if(D.pending)return off?'📴 尚未同步（連網後自動上傳）':'☁ 同步中…';
+  return off?'📴 離線中':'☁ 已同步';
+}
+function syncPanel(){
+  panel('同步失敗',`<p class="muted" style="margin:0;font-size:13px">這些變更沒有存到雲端：</p>${D.failed.map(x=>`<div class="card" style="font-size:13px">${esc(x.label)}<div class="muted">${esc(x.msg)}</div></div>`).join('')}<div class="row" style="margin-top:8px;gap:8px"><button type="button" class="btn pri grow" id="sy_retry">重試</button><button type="button" class="btn grow" id="sy_drop">放棄這些變更</button></div>`,()=>{
+    $('#sy_retry').onclick=()=>{const list=D.failed;D.failed=[];list.forEach(x=>fbWrite(x.run,x.label));$('#dlg').close();render()};
+    $('#sy_drop').onclick=()=>{D.failed=[];$('#dlg').close();render()};
+  });
+}
+addEventListener('online',()=>{if(S)render()});
+addEventListener('offline',()=>{if(S)render()});
 function loadingHtml(){
   if(D.timedOut)return '<div class="empty">連線雲端逾時<br><span class="muted" style="font-size:13px">可能是目前的網路擋住了 Google 服務（公司網路或 App 內建瀏覽器常見）。<br>請改用手機行動網路，或用 Chrome／Safari 直接開啟。</span><br><br><button class="btn pri" data-act="reload">重新整理</button> <button class="btn" data-act="localmode">先用本機模式</button></div>';
   return '<div class="empty">載入中…<br><span class="muted" style="font-size:13px">首次連線可能需要 10–20 秒</span></div>';
@@ -1630,7 +1629,7 @@ async function migrateLocal(){
 const canEditExp=e=>D.mode!=='db'||!e.ownerUid||e.ownerUid===UID;
 function docsOf(s){
   const m=new Map();
-  m.set('meta/main',sj({title:s.trip.title,startDate:s.trip.startDate,endDate:s.trip.endDate,rate:s.trip.rate,rateAt:s.trip.rateAt||'',budgetTotal:s.trip.budgetTotal||0,members:s.members}));
+  m.set('meta/main',sj({title:s.trip.title,startDate:s.trip.startDate,endDate:s.trip.endDate,rate:s.trip.rate,rateAt:s.trip.rateAt||'',budgetTotal:s.trip.budgetTotal||0,legacyRate:s.trip.legacyRate||0,destination:s.trip.destination||'',members:s.members}));
   s.itinerary.forEach(i=>m.set('itinerary/'+i.id,sj(i)));
   s.expenses.forEach(e=>m.set((e.personal?'personal/':'expenses/')+e.id,sj(e)));
   (s.checklist||[]).forEach(c=>m.set('meta/ck_'+c.id,sj(c)));
@@ -1638,6 +1637,8 @@ function docsOf(s){
   (s.mine||[]).forEach(c=>m.set('pcheck/'+c.id,sj(c)));
   (s.wish||[]).forEach(c=>m.set('meta/wish_'+c.id,sj(c)));
   (s.art||[]).forEach(c=>m.set('meta/art_'+c.id,sj(c)));
+  (s.diary||[]).forEach(c=>m.set('meta/diary_'+c.id,sj(c)));
+  (s.files||[]).forEach(c=>m.set((c.private?'personal/att_':'meta/att_')+c.id,sj(c.private?{...c,kind:'att'}:c)));
   return m;
 }
 const fbPath=k=>{const i=k.indexOf('/'),c=k.slice(0,i),id=k.slice(i+1);return c==='personal'?`trips/${FB_TRIP}/people/${UID}/personal/${id}`:c==='pcheck'?`trips/${FB_TRIP}/people/${UID}/personal/ck_${id}`:`trips/${FB_TRIP}/${c}/${id}`};
@@ -1648,22 +1649,41 @@ function applyRemote(){
   if(!t){S=null;D.empty=true}
   else{
     D.empty=false;
-    S={version:1,trip:{title:t.title,startDate:t.startDate,endDate:t.endDate,rate:t.rate,rateAt:t.rateAt||'',budgetTotal:t.budgetTotal||0},members:t.members||[],itinerary:[...D.remote.itin.values()],expenses:[...D.remote.exp.values(),...[...D.remote.pers.values()].filter(x=>x.kind!=='ck')],checklist:[...D.remote.ck.values()],info:[...D.remote.info.values()],mine:[...D.remote.pers.values()].filter(x=>x.kind==='ck'),wish:[...D.remote.wish.values()],art:[...D.remote.art.values()]};
+    S={version:1,trip:{title:t.title,startDate:t.startDate,endDate:t.endDate,rate:t.rate,rateAt:t.rateAt||'',budgetTotal:t.budgetTotal||0,legacyRate:t.legacyRate||0,destination:t.destination||''},members:t.members||[],itinerary:[...D.remote.itin.values()],expenses:[...D.remote.exp.values(),...[...D.remote.pers.values()].filter(x=>x.kind!=='ck'&&x.kind!=='att')],checklist:[...D.remote.ck.values()],info:[...D.remote.info.values()],mine:[...D.remote.pers.values()].filter(x=>x.kind==='ck'),wish:[...D.remote.wish.values()],art:[...D.remote.art.values()],diary:[...D.remote.diary.values()],files:[...D.remote.att.values(),...[...D.remote.pers.values()].filter(x=>x.kind==='att')]};
     S.expenses.forEach(e=>{e.shares=e.shares||{}});
   }
   D.base=S?docsOf(S):new Map();
   render();
 }
-function fbWrite(p){
+function fbWrite(run,label){
   D.pending++;
-  p.catch(e=>toast('儲存失敗：'+((e&&e.code)||e))).then(()=>{D.pending--;if(S)render()});
+  let p;try{p=run()}catch(e){p=Promise.reject(e)}
+  p.catch(e=>{
+    const code=(e&&e.code)||String(e);
+    if(code==='not-found'){toast('這筆資料已被其他人刪除，沒有儲存');return}
+    D.failed.push({run,label,msg:code});toast('儲存失敗：'+code);
+  }).then(()=>{D.pending--;if(S)render()});
+}
+const docLabel=(k,v)=>{const o=v?JSON.parse(v):{};return (v?'儲存：':'刪除：')+(o.place||o.title||o.text||k)};
+/* 已存在的資料只更新有改到的欄位，兩個人改同一筆的不同欄位不會互相蓋掉 */
+function docOp(k,v,old){
+  const ref=D.db.doc(fbPath(k)),now=JSON.parse(v);
+  if(old===undefined)return ()=>ref.set(now);
+  const was=JSON.parse(old),patch={};
+  new Set([...Object.keys(was),...Object.keys(now)]).forEach(f=>{
+    if(sj(was[f])!==sj(now[f]))patch[f]=f in now?now[f]:firebase.firestore.FieldValue.delete();
+  });
+  return Object.keys(patch).length?()=>ref.update(patch):null;
 }
 function persist(){
   if(D.mode==='local'){save();return}
   if(D.mode!=='db'||!S)return;
   const next=docsOf(S);
-  for(const [k,v] of next)if(D.base.get(k)!==v)fbWrite(D.db.doc(fbPath(k)).set(JSON.parse(v)));
-  for(const k of D.base.keys())if(!next.has(k))fbWrite(D.db.doc(fbPath(k)).delete());
+  for(const [k,v] of next){
+    if(D.base.get(k)===v)continue;
+    const op=docOp(k,v,D.base.get(k));if(op)fbWrite(op,docLabel(k,v));
+  }
+  for(const k of D.base.keys())if(!next.has(k))fbWrite(()=>D.db.doc(fbPath(k)).delete(),docLabel(k));
   D.base=next;
 }
 async function initData(){
@@ -1677,18 +1697,20 @@ async function initData(){
     try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
     const cred=await Promise.race([firebase.auth().signInAnonymously(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),15000))]);
     UID=cred.user.uid;D.db=fs;D.mode='db';
+    /* 上次離線時還沒上傳的變更 */
+    if(fs.waitForPendingWrites){D.pending++;fs.waitForPendingWrites().catch(()=>{}).then(()=>{D.pending--;if(S)render()})}
   }catch(e){
     D.mode='local';S=load();render();toast('無法連線到雲端，暫時使用本機模式');return;
   }
   const base='trips/'+FB_TRIP,err=e=>toast('連線錯誤：'+((e&&e.code)||e));
-  D.db.collection(base+'/meta').onSnapshot(q=>{let t=null;const ck=new Map(),inf=new Map(),wi=new Map(),ar=new Map();q.docs.forEach(d=>{const x=clone(d.data());if(d.id==='main')t=x;else if(d.id.startsWith('ck_'))ck.set(d.id,x);else if(d.id.startsWith('info_'))inf.set(d.id,x);else if(d.id.startsWith('wish_'))wi.set(d.id,x);else if(d.id.startsWith('art_'))ar.set(d.id,x)});D.remote.art=ar;D.remote.trip=t;D.remote.ck=ck;D.remote.info=inf;D.remote.wish=wi;D.got.trip=true;applyRemote()},err);
+  D.db.collection(base+'/meta').onSnapshot(q=>{let t=null;const ck=new Map(),inf=new Map(),wi=new Map(),ar=new Map(),at=new Map(),di=new Map();q.docs.forEach(d=>{const x=clone(d.data());if(d.id==='main')t=x;else if(d.id.startsWith('ck_'))ck.set(d.id,x);else if(d.id.startsWith('info_'))inf.set(d.id,x);else if(d.id.startsWith('wish_'))wi.set(d.id,x);else if(d.id.startsWith('art_'))ar.set(d.id,x);else if(d.id.startsWith('att_'))at.set(d.id,x);else if(d.id.startsWith('diary_'))di.set(d.id,x)});D.remote.art=ar;D.remote.att=at;D.remote.diary=di;D.remote.trip=t;D.remote.ck=ck;D.remote.info=inf;D.remote.wish=wi;D.got.trip=true;applyRemote()},err);
   D.db.collection(base+'/itinerary').onSnapshot(q=>{D.remote.itin=new Map(q.docs.map(d=>[d.id,clone(d.data())]));D.got.itin=true;applyRemote()},err);
   D.db.collection(base+'/expenses').onSnapshot(q=>{D.remote.exp=new Map(q.docs.map(d=>[d.id,clone(d.data())]));D.got.exp=true;applyRemote()},err);
   D.db.collection(base+'/people/'+UID+'/personal').onSnapshot(q=>{D.remote.pers=new Map(q.docs.map(d=>[d.id,clone(d.data())]));D.got.pers=true;applyRemote()},err);
   setTimeout(()=>{if(D.mode==='db'&&!S&&!D.empty){D.timedOut=true;render()}},20000);
 }
 /* ---------- 畫面 ---------- */
-function commit(){persist();render()}
+function commit(){stampUpdates();persist();render()}
 function render(){
   if(!S){
     $('#title').textContent='旅遊手冊';
@@ -1702,20 +1724,22 @@ function render(){
   if(!ME_ASKED&&S.members.length>1&&(!(myMember())||/^[A-Z]$/.test(mem(ME).name))){ME_ASKED=true;setTimeout(meForm,300)}
   const n=dayCount();
   $('#sub').textContent=`${md(1)} – ${md(n)} ・ ${S.members.filter(m=>!m.removed).map(m=>m.name).join('、')} ・ 1日圓＝${S.trip.rate}台幣 ・ ${myMember()?'你是 '+mem(ME).name+' ・ ':''}${syncText()}`;
+  if(D.failed.length)$('#sub').insertAdjacentHTML('beforeend',' <button type="button" class="btn sm" data-act="sync-fail">查看</button>');
   $('#sbox').classList.toggle('has',!!Q);
-  const cnt={itin:0,split:0,budget:0,check:0,info:0};
-  if(Q){cnt.itin=S.itinerary.filter(itinHit).length;cnt.split=S.expenses.filter(expHit).length;cnt.budget=S.itinerary.filter(i=>i.budget&&i.budget.amount>0&&itinHit(i)).length;cnt.check=(S.checklist||[]).filter(c=>hit([c.text,c.group])).length+(S.wish||[]).filter(w=>hit([w.text,w.note])).length+(S.mine||[]).filter(c=>hit([c.text])).length;cnt.info=(S.info||[]).filter(c=>hit([c.title,c.type,c.addr,c.ref,c.note,c.when,c.phone])).length}
+  ITSIG=new Map(S.itinerary.map(i=>[i.id,itSig(i)]));
+  const cnt={home:0,itin:0,split:0,budget:0,check:0,info:0};
+  if(Q){cnt.itin=S.itinerary.filter(itinHit).length;cnt.split=S.expenses.filter(expHit).length;cnt.budget=S.itinerary.filter(i=>i.budget&&i.budget.amount>0&&itinHit(i)).length;cnt.check=(S.checklist||[]).filter(c=>hit([c.text,c.group])).length+(S.wish||[]).filter(w=>hit([w.text,w.note])).length+(S.mine||[]).filter(c=>hit([c.text])).length;cnt.info=(S.info||[]).filter(c=>infoHit(c)).length}
   $$('#nav button').forEach(b=>{
     const t=b.dataset.tab;b.classList.toggle('on',t===ui.tab);
     const old=$('i',b);if(old)old.remove();
     if(Q&&cnt[t])b.insertAdjacentHTML('beforeend',`<i>${cnt[t]}</i>`);
   });
-  $('#fab').style.display='';
+  $('#fab').style.display=ui.tab==='home'?'none':'';
   setTimeout(pocketRender,0);
-  $('#main').innerHTML=smartCard()+(ui.tab==='itin'?vItin():ui.tab==='split'?vSplit():ui.tab==='check'?vCheck():ui.tab==='info'?vInfo():vBudget());
+  $('#main').innerHTML=smartCard()+(ui.tab==='home'?(Q?vItin():vHome()):ui.tab==='itin'?vItin():ui.tab==='split'?vSplit():ui.tab==='check'?vCheck():ui.tab==='info'?vInfo():vBudget());
   smartKick();
   if(ui.tab==='itin'&&!Q){refreshLegs();placeBuddies()}
-  if(ui.tab==='itin')ensureWeather();
+  if(ui.tab==='itin'||ui.tab==='home')ensureWeather();
 }
 
 /* ---------- 路線圖與大頭照（依行程時間移動，不是 GPS 定位） ---------- */
@@ -2297,7 +2321,7 @@ function vItin(){
     }
     return any?h:`<div class="empty">找不到符合「${esc(Q)}」的行程</div>`;
   }
-  let h=tripBanner()+'<div class="toolrow"><button class="btn sm" data-act="bulk" title="批次貼上地點">➕ 貼上</button><button class="btn sm" data-act="copy-day" title="複製今日行程">📋 今日</button><button class="btn sm" data-act="copy-all" title="複製全部行程">📋 全部</button><button class="btn sm" data-act="ai" title="AI 助手">✨ AI</button></div><div class="dtabs">';
+  let h=tripBanner()+'<div class="toolrow"><button class="btn sm" data-act="bulk" title="批次貼上地點">➕ 貼上</button><button class="btn sm" data-act="copy-day" title="複製今日行程">📋 今日</button><button class="btn sm" data-act="copy-all" title="複製全部行程">📋 全部</button><button class="btn sm" data-act="ai" title="AI 助手">✨ AI</button><button class="btn sm" data-act="x-map">🗺️ 地圖</button></div><div class="dtabs">';
   for(let d=1;d<=n;d++)h+=`<button class="dt ${d===ui.day?'on':''}" data-act="day" data-d="${d}">Day ${d}<small>${md(d)}${wxMini(d)}</small></button>`;
   h+='</div>'+wxLine(ui.day);
   const li=S.itinerary.filter(i=>i.day===ui.day).sort(byTime);
@@ -2323,16 +2347,20 @@ function vSplit(){
     h+='<div class="h2"><span>結算（最少轉帳次數）</span></div><div class="card"><div class="muted" style="font-size:12px;margin-bottom:4px">以日幣結算；想收台幣的人，依下方「≈NT$」（1日圓＝'+S.trip.rate+'台幣）換算，匯率可在 ⚙️ 修改</div>';
     h+=tr.length?tr.map(t=>`<div class="xfer"><b>${esc(mName(t.from))}</b><span class="arrow">➜ 付給</span><b>${esc(mName(t.to))}</b><div class="amt">${J(t.amt)}<small>≈${T(t.amt)}</small></div></div>`).join(''):`<div class="ok">${S.expenses.length?'🎉 已結清，沒有人需要轉帳':'尚無支出'}</div>`;
     h+='</div>';
-    if(S.expenses.length)h+='<div class="card">'+S.members.filter(m=>!m.removed||net[m.id]).map(m=>{const v=net[m.id];return `<div class="xfer"><span>${esc(m.name)}</span><div class="amt ${v>0?'grn':v<0?'red':''}">${v>0?'應收 ':v<0?'應付 ':''}${v?J(Math.abs(v)):'持平'}</div></div>`}).join('')+'</div>';
+    if(S.expenses.some(e=>!e.personal)){
+      const paid={},owe={};S.expenses.filter(e=>!e.personal).forEach(e=>{const sh=split(e),pb=paidBy(e);if(!Object.keys(sh).length)return;for(const id in pb)paid[id]=(paid[id]||0)+pb[id];for(const id in sh)owe[id]=(owe[id]||0)+sh[id]});
+      h+='<div class="card"><table class="tbl"><tr><th>成員</th><th>實際支付</th><th>應負擔</th><th>餘額</th></tr>'+S.members.filter(m=>!m.removed||net[m.id]||paid[m.id]).map(m=>{const v=net[m.id];return `<tr><td>${esc(m.name)}</td><td>${J(paid[m.id]||0)}</td><td>${J(owe[m.id]||0)}</td><td class="${v>0?'grn':v<0?'red':''}">${v>0?'應收 ':v<0?'應付 ':''}${v?J(Math.abs(v)):'持平'}</td></tr>`}).join('')+'</table><div class="muted" style="font-size:12px;margin-top:6px">只計共同支出。</div></div>';
+    }
   }
   const list=S.expenses.filter(expHit).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   h+=`<div class="h2"><span>支出明細（${list.length}）</span></div>`;
   h+=list.length?list.map(e=>{
-    const tot=toCents(e.amount,e.currency);
+    const tot=expYen(e),fx=e.currency==='JPY'?`（≈NT$${nf(expTwd(e))}）`:e.currency==='TWD'?`（≈${J(tot)}）`:`（≈NT$${nf(expTwd(e))}・${J(tot)}）`;
     return `<div class="card ex"><h4><span>${hl(e.title)}</span>${canEditExp(e)?`<button class="ed" data-act="edit-exp" data-id="${e.id}" aria-label="編輯">✎</button>`:''}</h4>
     <div class="muted" style="font-size:13px">${hl(e.date||'')} ・ ${hl(catOf(e.category))}${e.personal?' ・ 個人':''}${itOf(e.itineraryId)?' ・ 📍 Day '+itOf(e.itineraryId).day+' '+hl(itOf(e.itineraryId).place):''}</div>
-    <div class="paid"><b>${hl(mName(e.payerId))}</b> ${e.personal?'自付':'先付'} <b>${orig(e.amount,e.currency)}</b>${e.currency==='JPY'?`（≈${T(tot)}）`:`（≈${J(tot)}）`}</div>
-    ${breakdown(e)}${e.note?`<div class="nt">${hl(e.note)}</div>`:''}</div>`;
+    <div class="paid"><b>${Object.keys(paidBy(e)).length>1?Object.keys(paidBy(e)).map(id=>hl(mName(id))).join('、'):hl(mName(e.payerId))}</b> ${e.personal?'自付':'先付'} <b>${orig(e.amount,e.currency)}</b>${fx}</div>
+    <div class="muted" style="font-size:11.5px">匯率 1 ${esc(e.currency==='TWD'?'JPY':e.currency)} ＝ NT$${+(e.currency==='TWD'?jpyRateOf(e):twdRateOf(e)).toFixed(6)}</div>
+    ${breakdown(e)}${e.note?`<div class="nt">${hl(e.note)}</div>`:''}<button type="button" class="btn sm" data-act="x-efiles" data-id="${esc(e.id)}" style="margin-top:8px">🧾 收據${fileCount('exp:'+e.id)}</button></div>`;
   }).join(''):`<div class="empty">${Q?`找不到符合「${esc(Q)}」的支出`:'還沒有支出<br>按右下角 ＋ 新增'}</div>`;
   return h;
 }
@@ -2340,7 +2368,7 @@ function vSplit(){
 function vBudget(){
   const est={},act={};CATS.forEach(c=>{est[c]=0;act[c]=0});
   S.itinerary.forEach(i=>{if(i.budget&&i.budget.amount>0)est[catOf(i.budget.category)]+=toCents(i.budget.amount,i.budget.currency)});
-  S.expenses.forEach(e=>act[catOf(e.category)]+=toCents(e.amount,e.currency));
+  S.expenses.forEach(e=>act[catOf(e.category)]+=expYen(e));
   const te=CATS.reduce((s,c)=>s+est[c],0),ta=CATS.reduce((s,c)=>s+act[c],0);
   const diff=(e,a)=>{const d=e-a;return `<span class="${d<0?'red':'grn'}">${d<0?'超支 ':'剩 '}${J(Math.abs(d))}</span>`};
   const bt=S.trip.budgetTotal||0,unit=J(0).slice(0,-1);
@@ -2354,7 +2382,7 @@ function vBudget(){
 
   const n=S.members.filter(m=>!m.removed).length||1,net={},cons={},paid={};
   S.members.forEach(m=>{cons[m.id]=0;paid[m.id]=0});
-  S.expenses.forEach(e=>{const sh=split(e);for(const id in sh)if(id in cons)cons[id]+=sh[id];if(e.payerId in paid)paid[e.payerId]+=toCents(e.amount,e.currency)});
+  S.expenses.forEach(e=>{const sh=split(e);for(const id in sh)if(id in cons)cons[id]+=sh[id];const pb=paidBy(e);for(const id in pb)if(id in paid)paid[id]+=pb[id]});
   h+=`<div class="h2"><span>每人</span><span>預估總額 ÷ ${n} 人</span></div><div class="card"><table class="tbl"><tr><th>成員</th><th>預估</th><th>實際分攤</th><th>差額</th></tr>`;
   const pe=Math.round(te/n);
   S.members.filter(m=>!m.removed||cons[m.id]).forEach(m=>h+=`<tr><td>${esc(m.name)}</td><td>${J(pe)}</td><td>${J(cons[m.id])}</td><td>${diff(pe,cons[m.id])}</td></tr>`);
@@ -2372,8 +2400,8 @@ function vBudget(){
 }
 
 /* ---------- 表單 ---------- */
-let toastT;
-function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)}
+let toastT,toastN=0;
+function toast(msg){toastN++;const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)}
 function ask(msg,okLabel='確定'){
   return new Promise(res=>{
     const c=$('#cf');
@@ -2390,7 +2418,7 @@ function sheet(title,body,onSave,onDelete,onInit){
   if(!d.open)d.showModal();
   $('#cancel').onclick=()=>d.close();
   if(onDelete)$('#del').onclick=()=>ask('確定要刪除嗎？','刪除').then(ok=>{if(ok){onDelete();d.close()}});
-  $('#f').onsubmit=ev=>{ev.preventDefault();if(onSave(new FormData(ev.target))!==false)d.close()};
+  $('#f').onsubmit=ev=>{ev.preventDefault();const n=toastN;if(onSave(new FormData(ev.target))!==false){d.close();if(toastN===n)toast('已儲存')}};
   if(onInit)onInit($('#f'));
 }
 const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(l)}</option>`).join('');
@@ -2406,6 +2434,8 @@ function itinForm(id){
   <label class="f">地點<input class="in" name="place" required value="${esc(o.place)}" placeholder="例：岡山後樂園、一蘭拉麵"></label>
   <div id="sg" class="sg" hidden></div>
   <label class="f">交通方式<input class="in" name="transport" list="tl" value="${esc(o.transport)}" placeholder="例：JR、巴士、步行"><datalist id="tl"><option>飛機<option>JR<option>地鐵<option>新幹線<option>巴士<option>計程車<option>步行<option>租車</datalist></label>
+  <label class="f">地址（選填）<input class="in" name="addr" value="${esc(o.addr||'')}"></label>
+  <label class="f">地圖座標（選填，定位不準時填）<input class="in" name="loc" value="${o.loc?o.loc.lat+','+o.loc.lon:''}" placeholder="34.6660,133.9180 或 Google Maps 完整網址"></label>
   <label class="f">Google Maps 連結（留空會自動用地點搜尋）<input class="in" type="url" name="mapUrl" value="${esc(o.mapUrl)}" placeholder="https://maps.app.goo.gl/…"></label>
   <label class="f">備註<textarea class="in" name="note">${esc(o.note)}</textarea></label>
   <div class="row"><label class="f grow">停留時間（分）<input class="in" type="number" min="0" step="5" name="stay" value="${o.stay!=null?o.stay:''}" placeholder="預設 ${defaultStay(o)}"></label><label class="f grow">狀態<select class="in" name="status">${opt(STATUS,o.status||'')}</select></label></div>
@@ -2415,6 +2445,10 @@ function itinForm(id){
   <div class="row"><select class="in grow" name="cat">${opt(CATS.map(c=>[c,c]),catOf(b.category))}</select><input class="in grow" type="number" step="any" min="0" name="amt" value="${b.amount||''}" placeholder="金額"><select class="in" style="width:84px" name="cur">${opt([['JPY','日幣'],['TWD','台幣']],b.currency)}</select></div>`,
   fd=>{
     const rec={day:+fd.get('day'),time:fd.get('time'),place:fd.get('place').trim(),transport:fd.get('transport').trim(),note:fd.get('note').trim(),mapUrl:fd.get('mapUrl').trim(),stay:fd.get('stay')===''?undefined:Math.max(0,+fd.get('stay')||0),status:fd.get('status')||'',deadline:fd.get('deadline')||'',planB:fd.get('planB').trim(),budget:{category:fd.get('cat'),amount:+fd.get('amt')||0,currency:fd.get('cur')}};
+    if(!rec.place){toast('請輸入地點');return false}
+    const locText=fd.get('loc').trim(),loc=parseLoc(locText);
+    if(locText&&!loc){toast('看不懂座標。短網址無法讀取，請貼「緯度,經度」');return false}
+    rec.addr=fd.get('addr').trim();rec.loc=loc;
     const cur=id&&S.itinerary.find(i=>i.id===id);if(cur)Object.assign(cur,rec);else S.itinerary.push({id:id||uid(),...rec});
     ui.day=rec.day;commit();
   },id?()=>{S.itinerary=S.itinerary.filter(i=>i.id!==id);commit()}:null,f=>{initSuggest(f,!id);initEndSync(f);
@@ -2442,7 +2476,12 @@ function expenseForm(id,preset){
   <label class="f">品名<input class="in" name="title" required value="${esc(e.title)}" placeholder="例：晚餐拉麵"></label>
   <div class="row"><label class="f grow">日期<input class="in" type="date" name="date" value="${esc(e.date)}"></label><label class="f grow">類別<select class="in" name="category">${opt(CATS.map(c=>[c,c]),catOf(e.category))}</select></label></div>
   <label class="f">誰先付<select class="in" name="payer">${opt(S.members.filter(m=>!m.removed||m.id===e.payerId).map(m=>[m.id,m.name]),e.payerId)}</select></label>
-  <div class="row"><label class="f grow">金額<input class="in" type="number" step="any" min="0" required name="amount" value="${e.amount}"></label><label class="f" style="width:96px">幣別<select class="in" name="currency">${opt([['JPY','日幣'],['TWD','台幣']],e.currency)}</select></label></div>
+  <div class="row"><label class="f grow">金額<input class="in" type="number" step="any" min="0" required name="amount" value="${e.amount}"></label><label class="f" style="width:104px">幣別<select class="in" name="currency">${opt(curOptions(e.currency),e.currency)}</select></label></div>
+  <label class="f" id="curCodeBox" hidden>幣別代碼（3 個英文字母）<input class="in" name="curcode" maxlength="3" placeholder="例：THB、HKD" autocapitalize="characters"></label>
+  <div class="row" style="align-items:flex-end;gap:8px"><label class="f grow"><span id="xl"></span><input class="in" type="number" step="any" min="0" name="xrate" inputmode="decimal"></label><button type="button" class="btn sm" id="xfetch">抓匯率</button></div>
+  <div class="muted" style="font-size:12px" id="xinfo">匯率會記在這筆支出上，之後改旅程匯率不影響它。</div>
+  <label class="chk2 nper"><input type="checkbox" name="multi" ${e.payers?'checked':''}>多人一起付（分別填每個人付了多少）</label>
+  <div class="nper" id="payers">${S.members.filter(m=>!m.removed||(e.payers&&m.id in e.payers)).map(m=>`<div class="payrow"><span>${esc(m.name)}</span><input class="in" type="number" step="any" min="0" inputmode="decimal" name="pay_${m.id}" value="${e.payers&&e.payers[m.id]||''}" placeholder="付了多少"></div>`).join('')}<div class="muted" style="font-size:12px" id="paysum"></div></div>
   <label class="f">對應行程（選填）<select class="in" name="itin">${opt([['','不指定']].concat(S.itinerary.slice().sort((a,b)=>a.day-b.day||byTime(a,b)).map(i=>[i.id,`Day ${i.day} ${i.time||''} ${i.place}`.slice(0,40)])),e.itineraryId||'')}</select></label>
   <label class="chk2"><input type="checkbox" name="personal" ${e.personal?'checked':''}>這是個人花費（只算付款人自己，不分攤，例如各自買的機票）</label>
   <label class="f nper">分攤方式</label>
@@ -2454,13 +2493,20 @@ function expenseForm(id,preset){
   fd=>{const r=readExp($('#f'));const err=checkExp(r);if(err){toast(err);return false}
     const cur=id&&S.expenses.find(x=>x.id===id);if(cur&&!canEditExp(cur)){toast('只能修改自己新增的支出');return false}
     r.ownerUid=(cur&&cur.ownerUid)||UID||'';
-    if(cur)Object.assign(cur,r);else S.expenses.push({id:id||uid(),...r});
+    const eid=cur?cur.id:uid();
+    if(cur)Object.assign(cur,r);else S.expenses.push({id:eid,...r});
+    /* 改成個人支出時，收據也改成只有自己看得到 */
+    if(r.personal)(S.files||[]).forEach(x=>{if(x.owner==='exp:'+eid)x.private=true});
     commit();},
-  id?()=>{const cur=S.expenses.find(x=>x.id===id);if(cur&&!canEditExp(cur)){toast('只能刪除自己新增的支出');return}S.expenses=S.expenses.filter(x=>x.id!==id);commit()}:null,
+  id?()=>{const cur=S.expenses.find(x=>x.id===id);if(cur&&!canEditExp(cur)){toast('只能刪除自己新增的支出');return}S.expenses=S.expenses.filter(x=>x.id!==id);dropFiles('exp:'+id);commit()}:null,
   f=>{
+    initRate(f,id?e:null);
     const upd=()=>{
       f.dataset.mode=$('input[name=mode]:checked',f).value;
       f.dataset.personal=$('input[name=personal]',f).checked?'true':'false';
+      const multi=$('input[name=multi]',f).checked&&f.dataset.personal!=='true';
+      $('#payers').hidden=!multi;$('[name=payer]',f).closest('label').hidden=multi;
+      if(multi){const s=$$('#payers input',f).reduce((a,x)=>a+(+x.value||0),0),total=+$('[name=amount]',f).value||0;$('#paysum').textContent=`已填 ${nf(s)} / ${nf(total)}`;$('#paysum').className=Math.abs(s-total)>tolOf(formCur(new FormData(f)))?'red':'grn'}
       const mode=f.dataset.mode;
       $('#wh').textContent=mode==='ratio'?'（右側填比例）':mode==='amount'?'（右側填金額）':'';
       $$('.prow',f).forEach(r=>{const cb=$('input[type=checkbox]',r),w=$('.w',r);if(cb.checked&&mode!=='equal'&&w.value==='')w.value=1;});
@@ -2468,8 +2514,7 @@ function expenseForm(id,preset){
       if(!r.amount)h='<div class="ln muted">輸入金額後會顯示誰要付給誰</div>';
       else if(!Object.keys(r.shares).length)h='<div class="ln red">請至少選一位參與者</div>';
       else{
-        const tot=toCents(r.amount,r.currency);
-        h=`<div class="ln"><b>${esc(mName(r.payerId))}</b> 先付 ${orig(r.amount,r.currency)}（≈${r.currency==='JPY'?T(tot):J(tot)}）</div>`+breakdown(r);
+        h=twdRateOf(r)>0?`<div class="ln"><b>${esc(mName(r.payerId))}</b> 先付 ${orig(r.amount,r.currency)}（≈${r.currency==='TWD'?J(expYen(r)):'NT$'+nf(expTwd(r))}）</div>`+breakdown(r):'<div class="ln red">請填入匯率</div>';
         if(mode==='amount'&&!r.personal){const s=Object.values(r.shares).reduce((a,b)=>a+b,0);h+=`<div class="ln ${Math.abs(s-r.amount)>tolOf(r.currency)?'red':'grn'}">已分配 ${nf(s)} / ${nf(r.amount)}</div>`}
       }
       $('#pv').innerHTML=h;
@@ -2477,18 +2522,59 @@ function expenseForm(id,preset){
     f.addEventListener('input',upd);f.addEventListener('change',upd);upd();
   });
 }
-const tolOf=c=>c==='JPY'?0.5:0.01;
+const tolOf=c=>c==='JPY'||c==='KRW'?0.5:0.01;
+const CUR_LIST=[['JPY','日幣'],['TWD','台幣'],['USD','美金'],['KRW','韓元'],['EUR','歐元']];
+const curOptions=cur=>CUR_LIST.concat(cur&&!CUR_LIST.some(c=>c[0]===cur)?[[cur,cur]]:[],[['OTHER','其他…']]);
+const formCur=fd=>fd.get('currency')==='OTHER'?String(fd.get('curcode')||'').trim().toUpperCase():fd.get('currency');
+async function fetchTwdRate(cur){
+  const r=await fetch('https://open.er-api.com/v6/latest/'+encodeURIComponent(cur));
+  const v=(await r.json()).rates.TWD;if(!(v>0))throw new Error('no rate');
+  return +(+v).toPrecision(6);
+}
+/* 匯率欄位：日幣與台幣支出填「1 日圓幾台幣」，其他幣別填「1 單位幾台幣」 */
+function initRate(f,old){
+  const sel=$('[name=currency]',f),code=$('[name=curcode]',f),x=$('[name=xrate]',f),info=$('#xinfo');
+  f.dataset.jpy=old?jpyRateOf(old):S.trip.rate;
+  const cur=()=>formCur(new FormData(f));
+  const paint=reset=>{
+    const c=cur(),base=c==='JPY'||c==='TWD';
+    $('#curCodeBox').hidden=sel.value!=='OTHER';
+    $('#xl').textContent=base?'匯率：1 日圓＝幾台幣':`匯率：1 ${c||'單位'}＝幾台幣`;
+    if(reset)x.value=base?f.dataset.jpy:(old&&old.currency===c?old.twdRate:'');
+  };
+  const get=async()=>{
+    const c=cur();if(!/^[A-Z]{3}$/.test(c)){info.textContent='請先填 3 個字母的幣別代碼';return}
+    info.textContent='查詢中…';
+    try{const v=await fetchTwdRate(c==='TWD'?'JPY':c);if(cur()!==c)return;x.value=v;info.textContent='市場匯率，可改成實際換匯或刷卡匯率';f.dispatchEvent(new Event('input'))}
+    catch(e){info.textContent='查不到匯率，請手動輸入'}
+  };
+  const changed=()=>{paint(true);if(!x.value&&/^[A-Z]{3}$/.test(cur()))get()};
+  sel.addEventListener('change',changed);
+  code.addEventListener('input',changed);
+  $('#xfetch').onclick=get;
+  paint(true);
+}
 function readExp(f){
   const fd=new FormData(f),shares={},mode=fd.get('mode');
+  const currency=formCur(fd),x=+fd.get('xrate')||0,base=currency==='JPY'||currency==='TWD';
+  const jpyRate=base?x:+f.dataset.jpy,twdRate=currency==='TWD'?1:x;
   S.members.forEach(m=>{if(fd.get('p_'+m.id))shares[m.id]=mode==='equal'?1:(+fd.get('w_'+m.id)||0)});
   const personal=!!fd.get('personal');
+  let payers=null,payer=fd.get('payer');
+  if(!personal&&fd.get('multi')){
+    payers={};S.members.forEach(m=>{const v=+fd.get('pay_'+m.id)||0;if(v>0)payers[m.id]=v});
+    const top=Object.keys(payers).sort((a,b)=>payers[b]-payers[a])[0];if(top)payer=top;
+  }
   if(personal){for(const k in shares)delete shares[k];shares[fd.get('payer')]=1}
-  return {personal,itineraryId:fd.get('itin')||'',date:fd.get('date'),title:(fd.get('title')||'').trim(),category:fd.get('category'),payerId:fd.get('payer'),amount:+fd.get('amount')||0,currency:fd.get('currency'),splitMode:personal?'equal':mode,shares,note:(fd.get('note')||'').trim()};
+  return {personal,itineraryId:fd.get('itin')||'',date:fd.get('date'),title:(fd.get('title')||'').trim(),category:fd.get('category'),payerId:payer,payers,amount:+fd.get('amount')||0,currency,jpyRate,twdRate,splitMode:personal?'equal':mode,shares,note:(fd.get('note')||'').trim()};
 }
 function checkExp(r){
   if(!r.title)return '請輸入品名';
   if(!(r.amount>0))return '金額必須大於 0';
+  if(!/^[A-Z]{3}$/.test(r.currency))return '幣別代碼請填 3 個英文字母';
+  if(!(r.twdRate>0&&r.jpyRate>0))return '請填入匯率';
   if(!Object.keys(r.shares).length)return '請至少選一位參與者';
+  if(r.payers){const p=Object.values(r.payers).reduce((a,b)=>a+b,0);if(Math.abs(p-r.amount)>tolOf(r.currency))return `多人付款合計 ${nf(p)} 與總額 ${nf(r.amount)} 不一致`}
   const s=Object.values(r.shares).reduce((a,b)=>a+b,0);
   if(r.splitMode!=='equal'&&s<=0)return '請填入比例或金額';
   if(r.splitMode==='amount'&&Math.abs(s-r.amount)>tolOf(r.currency))return `自訂金額合計 ${nf(s)} 與總額 ${nf(r.amount)} 不一致`;
@@ -2502,6 +2588,7 @@ function settings(){
   const removedRows=S.members.filter(m=>m.removed);
   sheet('旅程設定',`
   <label class="f">旅程名稱<input class="in" name="title" required value="${esc(S.trip.title)}"></label>
+  <label class="f">目的地<input class="in" name="dest" maxlength="60" value="${esc(destOf())}"></label>
   <div class="row"><label class="f grow">出發日<input class="in" type="date" name="s" required value="${S.trip.startDate}"></label><label class="f grow">回程日<input class="in" type="date" name="e" required value="${S.trip.endDate}"></label></div>
   <label class="f">匯率：1 日圓 ＝ 幾台幣<input class="in" type="number" step="any" min="0.0001" name="rate" required value="${S.trip.rate}"></label>
   <div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="rateFetch">抓最新市場匯率</button><span class="muted" style="font-size:12px" id="rateInfo">${S.trip.rateAt?'上次更新 '+esc(S.trip.rateAt):'目前是手動設定'}</span></div>
@@ -2520,7 +2607,8 @@ function settings(){
     const soft=S.members.filter(m=>!keep.has(m.id)&&!m.removed).map(m=>({id:m.id,name:m.name,removed:true}));
     const s=fd.get('s'),e=fd.get('e');
     if(e<s){toast('回程日不能早於出發日');return false}
-    S.trip={...S.trip,title:fd.get('title').trim(),startDate:s,endDate:e,rate:+fd.get('rate'),rateAt:fd.get('rateAt')||''};
+    if(!S.trip.legacyRate)S.trip.legacyRate=S.trip.rate;
+    S.trip={...S.trip,title:fd.get('title').trim(),startDate:s,endDate:e,destination:fd.get('dest').trim(),rate:+fd.get('rate'),rateAt:fd.get('rateAt')||''};
     const photos=new Map(S.members.map(m=>[m.id,m.photo]));
     S.members=rows.map(r=>r.removed?{id:r.id,name:r.name,removed:true}:{id:r.id,name:r.name}).concat(soft).map(m=>photos.get(m.id)?{...m,photo:photos.get(m.id)}:m);
     const n=dayCount();S.itinerary.forEach(i=>{if(i.day>n)i.day=n});
@@ -2546,7 +2634,7 @@ function panel(title,body,init){
   init();
 }
 function exportJson(){
-  panel('匯出資料',`<p class="muted" style="margin:0">按「複製」後，貼到 LINE 或訊息傳給旅伴。旅伴在「匯入」貼上即可。</p><textarea class="code" id="ex" readonly>${esc(JSON.stringify(S,(k,v)=>k==='art'?undefined:v))}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn pri grow" id="cp">複製全部</button></div>`,()=>{
+  panel('匯出資料',`<p class="muted" style="margin:0">按「複製」後，貼到 LINE 或訊息傳給旅伴。旅伴在「匯入」貼上即可。</p><textarea class="code" id="ex" readonly>${esc(JSON.stringify(S,(k,v)=>k==='art'||k==='files'?undefined:v))}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn pri grow" id="cp">複製全部</button></div>`,()=>{
     $('#cp').onclick=()=>{
       const ta=$('#ex');ta.select();
       const ok=()=>toast('已複製');
@@ -2564,9 +2652,11 @@ function importPanel(){
 function importText(txt){
   let d;
   try{d=JSON.parse(txt);if(!valid(d))throw new Error('格式不符')}catch(e){toast('匯入失敗：不是有效的旅遊手冊資料（'+e.message+'）');return}
-  ask(`即將用「${d.trip.title}」覆蓋目前的所有資料（${d.itinerary.length} 個行程、${d.expenses.length} 筆支出）。\n目前資料會消失，確定匯入？`,'覆蓋匯入').then(ok=>{
+  ask(`即將用「${d.trip.title}」覆蓋目前的資料（${d.itinerary.length} 個行程、${d.expenses.length} 筆支出）。\n目前的行程與支出會被取代，附件和圖片保留。確定匯入？`,'覆蓋匯入').then(ok=>{
     if(!ok)return;
     d.expenses.forEach(e=>{e.shares=e.shares||{}});
+    /* 匯出檔不含圖片和附件，舊版匯出檔也沒有部分清單：缺的沿用現有資料，避免被當成刪除 */
+    ['checklist','info','mine','wish','art','files','diary'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=(S&&S[k])||[]});
     S=d;ui.day=1;commit();
     if($('#dlg').open)$('#dlg').close();
     toast('匯入完成');
@@ -2576,6 +2666,488 @@ $('#file').onchange=ev=>{
   const f=ev.target.files[0];ev.target.value='';if(!f)return;
   const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f);
 };
+
+/* ---------- 附件：照片壓縮、小型 PDF，存在資料庫（沒有密碼，公開附件有網址就看得到） ---------- */
+const FILE_OK=/^data:(image\/jpeg|application\/pdf);base64,[A-Za-z0-9+\/=]+$/;
+const PDF_MAX=500*1024;
+const filesOf=owner=>(S.files||[]).filter(f=>f.owner===owner&&FILE_OK.test(f.data)).sort((a,b)=>(a.created||0)-(b.created||0));
+const fileCount=owner=>{const n=filesOf(owner).length;return n?'（'+n+'）':''};
+function dropFiles(owner){S.files=(S.files||[]).filter(f=>f.owner!==owner)}
+const readDataUrl=file=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('read'));r.readAsDataURL(file)});
+async function packFile(file){
+  if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
+    if(file.size>PDF_MAX)throw new Error('PDF 超過 500 KB，請改放雲端硬碟，把連結貼在資料裡');
+    const data=String(await readDataUrl(file)).replace(/^data:[^;]*;/,'data:application/pdf;');
+    if(!FILE_OK.test(data))throw new Error('讀不到這個 PDF');
+    return{type:'application/pdf',data};
+  }
+  try{return{type:'image/jpeg',data:await shrinkArt(file)}}catch(e){throw new Error('讀不到這張圖片，請換 JPG 或 PNG')}
+}
+function blobOf(data){
+  const bin=atob(data.split(',')[1]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+  return new Blob([u],{type:data.slice(5,data.indexOf(';'))});
+}
+/* opt: {private:預設只有我看得到, forcePrivate, readonly, imagesOnly} */
+function attachPanel(owner,title,opt){
+  opt=opt||{};
+  const list=filesOf(owner),urls=list.map(f=>URL.createObjectURL(blobOf(f.data)));
+  panel('📎 '+esc(title),`${list.length?list.map((f,k)=>`<div class="card">
+      ${f.type==='image/jpeg'?`<img class="att" alt="${esc(f.name)}" src="${f.data}">`:'<div class="attpdf">📄 PDF</div>'}
+      <div class="muted" style="font-size:12px;word-break:break-all">${esc(f.name)}${f.private?' ・ 🔒 只有我看得到':''}</div>
+      <div class="row" style="margin-top:6px;gap:8px"><a class="btn sm" href="${urls[k]}" target="_blank" rel="noopener">查看</a><a class="btn sm" href="${urls[k]}" download="${esc(f.name)}">下載</a><span class="grow"></span>${opt.readonly?'':`<button type="button" class="btn sm danger" data-fdel="${esc(f.id)}">刪除</button>`}</div></div>`).join(''):'<div class="empty">還沒有附件</div>'}
+    ${opt.readonly?'':`<div class="muted" style="font-size:12px;margin-top:8px">手冊沒有密碼。沒勾「只有我看得到」的附件，<b>知道網址的人都能看</b>，請不要放護照、信用卡；電子票券和 QR Code 建議勾起來。</div>
+    ${opt.forcePrivate?'<div class="muted" style="font-size:12px">這是個人支出，收據只有你看得到。</div>':`<label class="chk2"><input type="checkbox" id="att_priv" ${opt.private?'checked':''}>只有我看得到（只在這支手機的身分下）</label>`}
+    <input type="file" id="att_file" accept="${opt.imagesOnly?'image/*':'image/*,application/pdf'}" hidden>
+    <button type="button" class="btn pri" id="att_add" style="width:100%;margin-top:10px">＋ 加入${opt.imagesOnly?'照片':'照片或 PDF'}</button>`}`,()=>{
+    $('#dlg').addEventListener('close',()=>urls.forEach(u=>URL.revokeObjectURL(u)),{once:true});
+    $$('[data-fdel]').forEach(b=>b.onclick=()=>ask('刪除這個附件？','刪除').then(ok=>{
+      if(!ok)return;S.files=S.files.filter(f=>f.id!==b.dataset.fdel);commit();attachPanel(owner,title,opt);toast('附件已刪除');
+    }));
+    if(!$('#att_add'))return;
+    $('#att_add').onclick=()=>$('#att_file').click();
+    $('#att_file').onchange=async ev=>{
+      const file=ev.target.files[0];if(!file)return;
+      const priv=opt.forcePrivate||$('#att_priv').checked;
+      $('#att_add').disabled=true;$('#att_add').textContent='處理中…';
+      try{
+        const p=await packFile(file);
+        if(!S.files)S.files=[];
+        const name=p.type==='image/jpeg'?file.name.replace(/\.\w+$/,'')+'.jpg':file.name;
+        S.files.push({id:uid(),owner,name:name.slice(-60),type:p.type,data:p.data,created:Date.now(),private:!!priv});
+        commit();attachPanel(owner,title,opt);toast('附件已加入');
+      }catch(e){toast(e.message);attachPanel(owner,title,opt)}
+    };
+  });
+}
+
+/* ---------- 首頁總覽 ---------- */
+const itSig=i=>sj({...i,geo:undefined,geoP:undefined,upd:undefined});
+let ITSIG=new Map();
+function stampUpdates(){
+  if(!ITSIG.size||!S)return;
+  S.itinerary.forEach(i=>{if(ITSIG.get(i.id)!==itSig(i))i.upd=Date.now()});
+}
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'剛剛':m<60?m+' 分鐘前':m<1440?Math.round(m/60)+' 小時前':Math.round(m/1440)+' 天前'};
+const destOf=()=>S.trip.destination||'日本 岡山・大阪';
+const daysTo=s=>Math.round((pd(s)-pd(todayStr()))/864e5);
+function reminders(){
+  const out=[];
+  S.itinerary.filter(i=>i.deadline&&!['booked','done','skip'].includes(i.status||'')).forEach(i=>{
+    const d=daysTo(i.deadline);if(d<=30)out.push({o:d,icon:'⏰',text:`「${i.place}」預約期限${d<0?'已過':d===0?'是今天':'還有 '+d+' 天'}`,act:'edit-itin',id:i.id});
+  });
+  taskAll().forEach(t=>{
+    if(!t.due||t.done)return;const d=daysTo(t.due);
+    if(d<=7)out.push({o:d,icon:'✅',text:`任務「${t.text}」${d<0?'已逾期':d===0?'今天到期':'剩 '+d+' 天'}`,act:'x-tab',id:'check'});
+  });
+  for(let n=1;n<=dayCount();n++){
+    const w=wxOf(n);if(!w||w.src!=='預報')continue;
+    const msg=w.code>=71&&w.code<=86?'可能下雪':w.pop>=50?`降雨機率 ${w.pop}%`:w.lo<=0?`最低 ${Math.round(w.lo)}°，注意保暖`:'';
+    if(msg)out.push({o:50+n,icon:wxIcon(w.code),text:`Day ${n} ${WX_AREAS[dayArea(n)][0]}${msg}`,act:'x-goday',id:String(n)});
+  }
+  return out.sort((a,b)=>a.o-b.o).slice(0,6);
+}
+function vHome(){
+  const s=S.trip.startDate,e=S.trip.endDate,t=todayStr(),n=dayCount(),act=S.members.filter(m=>!m.removed);
+  const toGo=daysTo(s),during=t>=s&&t<=e,dayNo=during?Math.round((pd(t)-pd(s))/864e5)+1:0;
+  const used=S.expenses.reduce((a,x)=>a+expYen(x),0),bt=S.trip.budgetTotal||0,pct=bt?Math.round(used/bt*100):0;
+  const tasks=taskAll(),done=tasks.filter(x=>x.done).length,tp=tasks.length?Math.round(done/tasks.length*100):0;
+  const q=(act2,icon,label)=>`<button type="button" class="qa" data-act="${act2}"><b>${icon}</b>${label}</button>`;
+  let h='';
+  if(navigator.onLine===false)h+='<div class="card offbar">📴 目前離線：可以查看已儲存的資料，修改會在連網後上傳。</div>';
+  h+=`<div class="card hero"><div class="hero-t">${esc(S.trip.title)}</div><div>📍 ${esc(destOf())}</div><div class="muted">${md(1)} 出發 ・ ${md(n)} 回程</div>
+    <div class="hero-big">${toGo>0?`<span>${toGo}</span> 天後出發`:during?`旅行第 <span>${dayNo}</span> 天`:'旅程已結束'}</div>
+    <div class="stats"><div><b>${n}</b>天</div><div><b>${act.length}</b>人</div><div><b>${S.itinerary.filter(i=>i.status!=='skip').length}</b>個行程</div></div></div>`;
+  h+=`<div class="quick">${q('x-addexp','💴','記一筆')}${q('x-map','🗺️','地圖')}${q('x-fx','💱','換算')}${q('x-diary','📔','日記')}${q('x-ics','🔔','提醒')}${q('x-sos','🆘','求助')}</div>`;
+  h+='<div class="dash">';
+  if(during){
+    const li=S.itinerary.filter(i=>i.day===dayNo&&i.status!=='skip').sort(byTime);
+    const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    const next=li.find(i=>i.time&&i.time>=hm);
+    h+=`<div class="card wide"><div class="dh">今日行程</div>${li.length?li.map(i=>`<button type="button" class="line ${next&&next.id===i.id?'now':''}" data-act="x-goday" data-id="${dayNo}"><span class="lt">${esc(timeRangeText(i))}</span><span>${esc(i.place)}</span></button>`).join(''):'<div class="muted">今天還沒有排行程</div>'}</div>`;
+  }
+  const rm=reminders();
+  h+=`<div class="card"><div class="dh">重要提醒</div>${rm.length?rm.map(r=>`<button type="button" class="line" data-act="${r.act}" data-id="${esc(r.id)}"><span class="lt">${r.icon}</span><span>${esc(r.text)}</span></button>`).join(''):'<div class="muted">目前沒有需要注意的事項</div>'}</div>`;
+  h+=`<button type="button" class="card tap" data-act="x-tab" data-id="budget"><div class="dh">預算</div>${bt?`<div class="num">${J(Math.max(0,bt-used))}<small>${used>bt?'已超支 '+J(used-bt):'剩餘'}</small></div><div class="bar ${used>bt?'over':''}"><i style="width:${Math.min(100,pct)}%"></i></div><div class="muted" style="font-size:12.5px">總預算 ${J(bt)} ・ 已使用 ${J(used)}（${pct}%）</div>`:`<div class="num">${J(used)}<small>已使用</small></div><div class="muted" style="font-size:12.5px">還沒設定總預算，點這裡設定</div>`}</button>`;
+  h+=`<button type="button" class="card tap" data-act="x-tab" data-id="check"><div class="dh">${myMember()?'我的清單':'清單'}</div><div class="num">${tasks.length-done}<small>項待完成</small></div><div class="bar"><i style="width:${tp}%"></i></div><div class="muted" style="font-size:12.5px">已完成 ${done} 項（${tp}%）</div></button>`;
+  const recent=S.itinerary.filter(i=>i.upd).sort((a,b)=>b.upd-a.upd).slice(0,3);
+  h+=`<div class="card"><div class="dh">最近更新的行程</div>${recent.length?recent.map(i=>`<button type="button" class="line" data-act="edit-itin" data-id="${esc(i.id)}"><span class="lt">Day ${i.day}</span><span>${esc(i.place)}<small class="muted"> ・ ${ago(i.upd)}</small></span></button>`).join(''):'<div class="muted">之後新增或修改行程，會列在這裡</div>'}</div>`;
+  let wx='';for(let d=1;d<=n&&d<=7;d++){const w=wxOf(d);if(w)wx+=`<button type="button" class="wxc" data-act="x-goday" data-id="${d}">Day ${d}<b>${wxIcon(w.code)}</b>${Math.round(w.hi)}°/${Math.round(w.lo)}°<small>${WX_AREAS[dayArea(d)][0]}</small></button>`}
+  const anyFc=Array.from({length:n},(_,k)=>wxOf(k+1)).some(w=>w&&w.src==='預報');
+  h+=`<div class="card wide"><div class="dh">天氣</div>${wx?`<div class="wxrow">${wx}</div><div class="muted" style="font-size:11.5px">${anyFc?'出發前請再看一次，預報會變動':'距離出發太遠，目前顯示去年同期，僅供參考'}</div>`:'<div class="muted">天氣資料載入中，或目前離線</div>'}</div>`;
+  return h+'</div>';
+}
+
+/* ---------- 旅遊地圖（Leaflet + OpenStreetMap，免金鑰） ---------- */
+let LF=null,MP=null,MP_DAY=0,MP_TIMER=0;
+function loadLeaflet(){
+  if(window.L)return Promise.resolve();
+  if(LF)return LF;
+  const base='https://unpkg.com/leaflet@1.9.4/dist/';
+  const add=(tag,attrs)=>new Promise((res,rej)=>{const el=document.createElement(tag);Object.assign(el,attrs);el.onload=res;el.onerror=()=>{el.remove();rej(new Error('load'))};document.head.appendChild(el)});
+  LF=Promise.all([
+    add('link',{rel:'stylesheet',href:base+'leaflet.css',integrity:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',crossOrigin:''}),
+    add('script',{src:base+'leaflet.js',integrity:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=',crossOrigin:''})
+  ]).catch(e=>{LF=null;throw e});
+  return LF;
+}
+/* 可貼「34.66,133.92」或含座標的 Google Maps 完整網址 */
+function parseLoc(text){
+  const s=String(text||'').trim();if(!s)return null;
+  const m=/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(s)||/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(s)||/[?&](?:q|query|ll)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/.exec(s)||/^\s*(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(s);
+  if(!m)return null;
+  const lat=+m[1],lon=+m[2];
+  return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null;
+}
+function mapPoints(){
+  const pts=[],missing=[];
+  const dayList=MP_DAY?[MP_DAY]:Array.from({length:dayCount()},(_,k)=>k+1);
+  dayList.forEach(d=>{
+    let n=0;
+    S.itinerary.filter(i=>i.day===d&&i.status!=='skip').sort(byTime).forEach(i=>{
+      if(!i.loc&&!i.addr&&(!placeOf(i)||NOGEO.test(placeOf(i))))return;
+      const g=geoOf(i);
+      if(g&&!g.miss)pts.push({i,d,n:++n,lat:g.lat,lon:g.lon});
+      else{if(!g)wantGeo(i.addr||placeOf(i));missing.push({i,d,pending:!g})}
+    });
+  });
+  const hotels=S.info.filter(c=>c.type==='住宿').map(c=>{
+    const g=c.loc||(c.addr&&GEO[geoKey(c.addr)]);
+    if(!g&&c.addr)wantGeo(c.addr);
+    return g&&!g.miss?{c,lat:g.lat,lon:g.lon}:null;
+  }).filter(Boolean);
+  return{pts,missing,hotels};
+}
+const navUrl=(lat,lon)=>`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
+function mapDraw(fit){
+  if(!MP)return;
+  const{pts,missing,hotels}=mapPoints(),L=window.L;
+  MP.layer.clearLayers();
+  const all=[];
+  pts.forEach((p,k)=>{
+    const color=DAY_COLORS[(p.d-1)%DAY_COLORS.length],prev=k&&pts[k-1].d===p.d?pts[k-1]:null;
+    const est=prev?legEstimate(prev.i,p.i):null;
+    const dist=prev?`距上一站約 ${hav(prev,p).toFixed(1)} km${est&&est.state==='ok'?`，${LEG_MODES[est.mode].label}約 ${fmtMin(est.min)}（估計）`:''}`:'';
+    const pop=`<b>${esc(p.i.place)}</b><br>Day ${p.d} ・ ${esc(timeRangeText(p.i))}${p.i.addr?'<br>'+esc(p.i.addr):''}${p.i.note?'<br><span style="white-space:pre-wrap">'+esc(p.i.note)+'</span>':''}${dist?'<br>'+dist:''}<br><a href="${navUrl(p.lat,p.lon)}" target="_blank" rel="noopener">Google Maps 導航</a> ・ <a href="#" data-act="x-medit" data-id="${esc(p.i.id)}">編輯</a>`;
+    L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${color}">${p.n}</div>`,iconSize:[28,28],iconAnchor:[14,14]})}).bindPopup(pop).addTo(MP.layer);
+    if(prev)L.polyline([[prev.lat,prev.lon],[p.lat,p.lon]],{color,weight:3,dashArray:'6 6'}).addTo(MP.layer);
+    all.push([p.lat,p.lon]);
+  });
+  hotels.forEach(x=>{
+    L.marker([x.lat,x.lon],{icon:L.divIcon({className:'',html:'<div class="pin hotel">🏨</div>',iconSize:[30,30],iconAnchor:[15,15]})}).bindPopup(`<b>${esc(x.c.title)}</b>${x.c.addr?'<br>'+esc(x.c.addr):''}<br><a href="${navUrl(x.lat,x.lon)}" target="_blank" rel="noopener">Google Maps 導航</a>`).addTo(MP.layer);
+    all.push([x.lat,x.lon]);
+  });
+  if(fit&&all.length){MP.map.fitBounds(all,{padding:[30,30],maxZoom:15});MP.fitted=true}
+  let rows='';
+  pts.forEach((p,k)=>{
+    const prev=k&&pts[k-1].d===p.d?pts[k-1]:null;
+    rows+=`<button type="button" class="line" data-act="x-mfocus" data-lat="${p.lat}" data-lon="${p.lon}"><span class="lt"><span class="dot" style="background:${DAY_COLORS[(p.d-1)%DAY_COLORS.length]}">${p.n}</span></span><span>${esc(p.i.place)}<small class="muted"> ・ Day ${p.d} ${esc(p.i.time||'')}${prev?` ・ ${hav(prev,p).toFixed(1)} km`:''}</small></span></button>`;
+  });
+  if(missing.length)rows+=`<div class="dh">尚未定位（${missing.length}）</div>`+missing.map(m=>`<button type="button" class="line" data-act="x-medit" data-id="${esc(m.i.id)}"><span class="lt">${m.pending?'⏳':'❓'}</span><span>${esc(m.i.place)}<small class="muted"> ・ Day ${m.d} ・ ${m.pending?'查詢中':'點此填地址或座標'}</small></span></button>`).join('');
+  $('#mp_list').innerHTML=rows||'<div class="empty">這天沒有可以標在地圖上的地點</div>';
+}
+function mapClose(){clearInterval(MP_TIMER);if(MP){MP.map.remove();MP=null}const el=$('#mapv');if(el)el.remove();document.body.classList.remove('noscroll')}
+async function mapOpen(day){
+  mapClose();MP_DAY=day||0;
+  const el=document.createElement('div');el.id='mapv';
+  let chips=`<button type="button" data-act="x-mday" data-id="0">全部</button>`;
+  for(let d=1;d<=dayCount();d++)chips+=`<button type="button" data-act="x-mday" data-id="${d}"><i style="background:${DAY_COLORS[(d-1)%DAY_COLORS.length]}"></i>Day ${d}</button>`;
+  el.innerHTML=`<div class="mp-head"><b>🗺️ 旅遊地圖</b><button type="button" class="btn sm" data-act="x-mclose">關閉</button></div><div class="mp-days">${chips}</div><div id="mp_map"><div class="empty">地圖載入中…</div></div><div id="mp_list"></div>`;
+  document.body.appendChild(el);document.body.classList.add('noscroll');
+  const mark=()=>$$('.mp-days button',el).forEach(b=>b.classList.toggle('on',+b.dataset.id===MP_DAY));
+  mark();
+  try{await loadLeaflet()}catch(e){if(el.isConnected)$('#mp_map').innerHTML=`<div class="empty">地圖載入失敗，需要網路<br><br><button type="button" class="btn pri" data-act="x-map">重試</button></div>`;return}
+  if(!el.isConnected)return;
+  $('#mp_map').innerHTML='';
+  const map=window.L.map('mp_map').setView([34.68,134.7],9);
+  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  MP={map,layer:window.L.layerGroup().addTo(map),fitted:false,mark,sig:''};
+  mapDraw(true);
+  /* 座標是邊查邊回來的，有變化才重畫 */
+  MP_TIMER=setInterval(()=>{if(!MP||$('#dlg').open)return;const p=mapPoints(),sig=p.pts.length+':'+p.hotels.length+':'+p.missing.filter(m=>m.pending).length;if(sig!==MP.sig){const first=!MP.sig;MP.sig=sig;if(!first)mapDraw(!MP.fitted)}},1500);
+}
+
+/* ---------- 任務清單 ---------- */
+const TASK_CATS=['行前準備','行李清單','購物清單','團體任務','個人任務'];
+const PRI=[['2','高'],['1','中'],['0','低']];
+const catT=c=>c.cat||(c.group==='伴手禮'?'購物清單':!c.group||c.group==='其他'?'行前準備':'行李清單');
+const priOf=c=>c.pri==null?1:+c.pri;
+/* 團體任務：一個人完成就算完成；有負責人：看負責人；其他：每個人各自打勾 */
+const isDone=(c,mid)=>catT(c)==='團體任務'?!!c.done:!!(c.by&&c.by[c.assignee||mid]);
+const taskAll=()=>S.checklist.map(c=>({id:c.id,text:c.text,due:c.due||'',done:isDone(c,myMember()?ME:'')})).concat((S.mine||[]).map(c=>({id:c.id,text:c.text,due:c.due||'',done:!!c.done})));
+function toggleCk(id,val){
+  const me=myMember();if(!me)return;
+  const c=S.checklist.find(x=>x.id===id);if(!c)return;
+  const group=catT(c)==='團體任務',who=c.assignee||me.id;
+  if(group)c.done=val;else{c.by=c.by||{};c.by[who]=val}
+  if(D.mode==='db'){D.base.set('meta/ck_'+id,sj(c));fbWrite(()=>D.db.doc(fbPath('meta/ck_'+id)).update(group?{done:val}:{['by.'+who]:val}),'打勾：'+c.text)}else save();
+  render();
+}
+const TF={cat:'',open:false,sort:'cat'};
+function taskCard(c,mine){
+  const me=myMember(),act=S.members.filter(m=>!m.removed),done=mine?!!c.done:isDone(c,me?ME:'');
+  const cat=mine?'個人任務':catT(c),late=c.due&&!done&&daysTo(c.due)<0;
+  const who=c.assignee?mem(c.assignee):null;
+  const count=!mine&&!who&&cat!=='團體任務'?`<span class="chip">${act.filter(m=>c.by&&c.by[m.id]).length}/${act.length} 人完成</span>`:'';
+  return `<div class="card task ${done?'done':''}"><input type="checkbox" ${mine?'data-mt':'data-ckt'}="${esc(c.id)}" ${done?'checked':''} ${mine||me?'':'disabled'} aria-label="完成">
+    <div class="grow"><div class="tt">${hl(c.text)}</div>
+    <span class="chip">${esc(cat)}${c.group&&c.group!=='其他'?' ・ '+esc(c.group):''}</span>
+    ${who?`<span class="chip">👤 ${esc(who.name)}</span>`:''}${cat==='團體任務'&&!who?'<span class="chip">👥 大家</span>':''}
+    ${c.due?`<span class="chip ${late?'warn':''}">📅 ${esc(c.due.slice(5).replace('-','/'))}${late?' 逾期':''}</span>`:''}
+    ${priOf(c)===2?'<span class="chip warn">❗ 高優先</span>':priOf(c)===0?'<span class="chip">低優先</span>':''}${count}
+    ${c.note?`<div class="nt">${hl(c.note)}</div>`:''}</div>
+    <button class="ed" data-act="${mine?'edit-mine':'edit-ck'}" data-id="${esc(c.id)}" aria-label="編輯">✎</button></div>`;
+}
+function vCheck0(){
+  const me=myMember(),act=S.members.filter(m=>!m.removed);
+  let h='';
+  if(!me&&act.length>1)h+='<div class="card muted" style="font-size:13px">請先點右上角的人像按鈕輸入你的名字，才能勾選自己的項目。</div>';
+  const mine=S.mine||[];
+  if(!S.checklist.length&&!mine.length)return h+'<div class="empty">還沒有任務<br>按右下角 ＋ 新增<br><br><button class="btn pri" data-act="ck-seed">加入建議清單</button></div>';
+  const all=taskAll(),done=all.filter(x=>x.done).length;
+  h+=`<div class="card"><div class="row"><b class="grow">${me?'我的進度':'整體進度'}</b><span>${done}/${all.length}（${all.length?Math.round(done/all.length*100):0}%）</span></div><div class="bar"><i style="width:${all.length?done/all.length*100:0}%"></i></div>`;
+  h+=act.map(m=>{
+    const list=S.checklist.filter(c=>c.assignee?c.assignee===m.id:catT(c)!=='團體任務'),d=list.filter(c=>isDone(c,m.id)).length;
+    return `<div class="row" style="font-size:12.5px;margin-top:4px"><span class="grow muted">${esc(m.name)}</span><span>${d}/${list.length}</span></div>`;
+  }).join('')+'</div>';
+  h+=`<div class="filters">${[''].concat(TASK_CATS).map(c=>`<button type="button" class="${TF.cat===c?'on':''}" data-act="x-tfcat" data-id="${c}">${c||'全部'}</button>`).join('')}</div>
+    <div class="row" style="margin-bottom:8px;gap:8px"><label class="chk2 grow" style="margin:0"><input type="checkbox" id="tf_open" ${TF.open?'checked':''}>只看未完成</label><select class="in" id="tf_sort" style="width:auto;margin:0">${opt([['cat','依分類'],['due','依截止日'],['pri','依優先程度']],TF.sort)}</select></div>`;
+  let rows=S.checklist.map(c=>({c,mine:false,cat:catT(c),done:isDone(c,me?ME:'')})).concat(mine.map(c=>({c,mine:true,cat:'個人任務',done:!!c.done})));
+  rows=rows.filter(r=>(!TF.cat||r.cat===TF.cat)&&(!TF.open||!r.done)&&(!Q||hit([r.c.text,r.c.group,r.c.note,r.cat])));
+  const byCreated=(a,b)=>(a.c.created||0)-(b.c.created||0);
+  rows.sort(TF.sort==='due'?(a,b)=>(a.c.due||'9999').localeCompare(b.c.due||'9999')||byCreated(a,b)
+    :TF.sort==='pri'?(a,b)=>priOf(b.c)-priOf(a.c)||(a.c.due||'9999').localeCompare(b.c.due||'9999')||byCreated(a,b)
+    :(a,b)=>TASK_CATS.indexOf(a.cat)-TASK_CATS.indexOf(b.cat)||byCreated(a,b));
+  h+=rows.length?rows.map(r=>taskCard(r.c,r.mine)).join(''):'<div class="empty">沒有符合的任務</div>';
+  return h+'<div class="muted" style="font-size:12px">「個人任務」只有你看得到。</div>';
+}
+function ckForm(id){
+  const mineItem=id&&S.mine.find(x=>x.id===id),sh=id&&S.checklist.find(x=>x.id===id);
+  const o=sh||mineItem||{text:'',cat:TF.cat||'行前準備'};
+  const act=S.members.filter(m=>!m.removed);
+  const cats=mineItem?['個人任務']:sh?TASK_CATS.slice(0,4):TASK_CATS;
+  sheet(id?'編輯任務':'新增任務',`
+  <label class="f">任務名稱<input class="in" name="text" required maxlength="80" value="${esc(o.text)}" placeholder="例：換日幣、訂餐廳"></label>
+  <label class="f">分類<select class="in" name="cat">${opt(cats.map(g=>[g,g]),mineItem?'個人任務':sh?catT(sh):o.cat)}</select></label>
+  <label class="f sharedonly">負責人<select class="in" name="assignee">${opt([['','不指定']].concat(act.map(m=>[m.id,m.name])),o.assignee||'')}</select></label>
+  <div class="row"><label class="f grow">截止日期<input class="in" type="date" name="due" value="${esc(o.due||'')}"></label><label class="f grow">優先程度<select class="in" name="pri">${opt(PRI,String(priOf(o)))}</select></label></div>
+  <label class="f">備註<textarea class="in" name="note">${esc(o.note||'')}</textarea></label>
+  <div class="muted" style="font-size:12px" id="ck_hint"></div>`,
+  fd=>{
+    const text=(fd.get('text')||'').trim();if(!text){toast('請輸入任務名稱');return false}
+    const cat=fd.get('cat'),extra={due:fd.get('due')||'',pri:+fd.get('pri'),note:(fd.get('note')||'').trim()};
+    if(mineItem)Object.assign(mineItem,{text,...extra});
+    else if(sh)Object.assign(sh,{text,cat,assignee:fd.get('assignee')||'',...extra});
+    else if(cat==='個人任務')S.mine.push({id:uid(),kind:'ck',text,done:false,created:Date.now(),...extra});
+    else S.checklist.push({id:uid(),text,cat,assignee:fd.get('assignee')||'',by:{},created:Date.now(),...extra});
+    commit();
+  },id?()=>{S.checklist=S.checklist.filter(x=>x.id!==id);S.mine=S.mine.filter(x=>x.id!==id);commit()}:null,f=>{
+    const paint=()=>{
+      const c=$('[name=cat]',f).value;
+      $('.sharedonly',f).hidden=c==='個人任務';
+      $('#ck_hint').textContent=c==='個人任務'?'只有你看得到。':c==='團體任務'?'任何一人打勾就算完成。':'沒指定負責人時，每個人各自打勾。';
+    };
+    $('[name=cat]',f).addEventListener('change',paint);paint();
+  });
+}
+
+/* ---------- 旅遊資料中心 ---------- */
+/* 各類型專屬欄位，存在 c.f；原本的名稱、時間、地址、電話、代號、連結、備註照舊 */
+const INFO_FIELDS={
+  '航班':[['airline','航空公司'],['flightNo','航班編號'],['from','出發機場'],['to','抵達機場'],['dep','出發時間（當地）','datetime-local'],['arr','抵達時間（當地）','datetime-local']],
+  '住宿':[['inDate','入住日期','date'],['outDate','退房日期','date'],['inTime','入住時間','time'],['outTime','退房時間','time']],
+  '交通':[['vehicle','交通工具'],['date','搭乘日期','date'],['from','出發地'],['to','目的地'],['depTime','出發時間','time'],['ticket','車票資訊']],
+  '門票':[['date','預約日期','date'],['time','預約時間','time']],
+  '聯絡':[['role','身分／關係（例：駐外館處、房東、旅伴家人）']]
+};
+const REF_LABEL={'航班':'訂位代號','住宿':'訂房編號','交通':'訂票紀錄','門票':'訂單編號'};
+const TITLE_HINT={'航班':'例：去程航班','住宿':'住宿名稱','交通':'例：岡山→新大阪 新幹線','門票':'景點名稱','聯絡':'姓名或單位','集合地點':'例：難波站 中央改札','常用地址':'例：大阪住宿'};
+let INFO_F='';
+const fieldText=c=>Object.values(c.f||{}).join(' ');
+const infoHit=c=>hit([c.title,c.type,c.addr,c.ref,c.note,c.when,c.phone,fieldText(c)]);
+const shortDT=v=>String(v).replace(/^\d{4}-/,'').replace('-','/').replace('T',' ');
+function vInfo(){
+  const items=S.info.slice().filter(c=>(!INFO_F||c.type===INFO_F)&&(!Q||infoHit(c))).sort((a,b)=>INFO_TYPES.indexOf(a.type)-INFO_TYPES.indexOf(b.type)||(a.created||0)-(b.created||0));
+  const used=INFO_TYPES.filter(t=>S.info.some(c=>c.type===t));
+  let h='<div class="card muted" style="font-size:12.5px">航班、住宿、交通、票券和聯絡資料。<b>手冊沒有密碼，這裡的內容有網址的人都看得到</b>，請不要填護照號碼、信用卡或任何密碼。</div>';
+  if(!S.info.length)h+='<div class="empty">還沒有資料<br>按右下角 ＋ 新增<br><br><button class="btn pri" data-act="info-seed">加入範本（航班、住宿、緊急電話）</button></div>';
+  if(used.length>1)h+=`<div class="filters">${[''].concat(used).map(t=>`<button type="button" class="${INFO_F===t?'on':''}" data-act="x-ifilter" data-id="${t}">${t||'全部'}</button>`).join('')}</div>`;
+  let last='';
+  items.forEach(c=>{
+    if(c.type!==last){last=c.type;h+=`<div class="h2"><span>${esc(c.type)}</span></div>`}
+    const u=safeUrl(c.url),f=c.f||{};
+    const rows=(INFO_FIELDS[c.type]||[]).filter(([k])=>f[k]).map(([k,label,type])=>`<div class="kv"><span class="muted">${esc(label.replace(/（.*）/,''))}</span><span>${hl(type&&type!=='time'?shortDT(f[k]):f[k])}</span></div>`).join('');
+    h+=`<div class="card"><div class="row"><b class="grow">${hl(c.title)}</b><button class="ed" data-act="edit-info" data-id="${esc(c.id)}" aria-label="編輯">✎</button></div>${rows}`
+     +(c.when?`<div class="muted" style="font-size:13px">🕒 ${hl(c.when)}</div>`:'')
+     +(c.ref?`<div style="margin-top:6px">🔖 ${esc(REF_LABEL[c.type]||'代號')} <b>${hl(c.ref)}</b> <button class="btn sm" data-act="copy" data-t="${esc(c.ref)}">複製</button></div>`:'')
+     +(c.addr?`<div style="margin-top:4px">📍 ${hl(c.addr)}</div><div class="row" style="margin-top:4px;gap:8px"><button class="btn sm" data-act="copy" data-t="${esc(c.addr)}">複製地址</button><a class="ailink" href="${esc(c.loc?navUrl(c.loc.lat,c.loc.lon):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.addr))}" target="_blank" rel="noopener">開啟導航</a></div>`:'')
+     +(c.phone?`<div style="margin-top:4px">📞 <b>${hl(c.phone)}</b> <button class="btn sm" data-act="copy" data-t="${esc(c.phone)}">複製</button> <a class="ailink" href="tel:${esc(c.phone)}">撥打</a></div>`:'')
+     +(u?`<div style="margin-top:4px"><a class="ailink" href="${esc(u)}" target="_blank" rel="noopener">開啟連結</a></div>`:'')
+     +(c.note?`<div class="nt">${hl(c.note)}</div>`:'')
+     +`<button type="button" class="btn sm" data-act="x-ifiles" data-id="${esc(c.id)}" style="margin-top:8px">📎 附件${fileCount('info:'+c.id)}</button></div>`;
+  });
+  if(S.info.length&&!items.length)h+='<div class="empty">沒有符合的資料</div>';
+  return h;
+}
+function infoForm(id){
+  const o=id?S.info.find(x=>x.id===id):{type:INFO_F||'航班',title:'',when:'',addr:'',phone:'',ref:'',url:'',note:''};
+  if(!o)return;
+  const f0=o.f||{};
+  const groups=Object.entries(INFO_FIELDS).map(([type,list])=>`<div data-g="${type}">${list.map(([k,label,t])=>`<label class="f">${esc(label)}<input class="in" type="${t||'text'}" name="x_${type}_${k}" value="${esc(o.type===type?f0[k]||'':'')}"></label>`).join('')}</div>`).join('');
+  sheet(id?'編輯資訊':'新增資訊',`
+  <label class="f">類型<select class="in" name="type">${opt(INFO_TYPES.map(t=>[t,t]),o.type)}</select></label>
+  <label class="f">名稱<input class="in" name="title" required maxlength="80" value="${esc(o.title)}"></label>
+  ${groups}
+  <label class="f"><span id="reflabel"></span><input class="in" name="ref" value="${esc(o.ref||'')}"></label>
+  <label class="f">時間說明（自由填寫）<input class="in" name="when" value="${esc(o.when||'')}" placeholder="例：12/31 11:10 起飛"></label>
+  <label class="f">地址<input class="in" name="addr" value="${esc(o.addr||'')}" placeholder="可一鍵複製、開導航"></label>
+  <label class="f">地圖座標（選填）<input class="in" name="loc" value="${o.loc?o.loc.lat+','+o.loc.lon:''}" placeholder="34.6660,133.9180 或 Google Maps 完整網址"></label>
+  <label class="f">電話<input class="in" name="phone" type="tel" value="${esc(o.phone||'')}"></label>
+  <label class="f">連結（Google Maps、電子票券等，http 開頭）<input class="in" type="url" name="url" value="${esc(o.url||'')}"></label>
+  <label class="f">備註<textarea class="in" name="note">${esc(o.note||'')}</textarea></label>
+  <div class="muted" style="font-size:12px;margin-top:8px">圖片和 PDF：儲存後按資料卡上的「📎 附件」加入。</div>`,
+  fd=>{
+    const type=fd.get('type'),val=n=>String(fd.get(n)||'').trim();
+    const f={};(INFO_FIELDS[type]||[]).forEach(([k])=>{const v=val(`x_${type}_${k}`);if(v)f[k]=v});
+    const rec={type,title:val('title'),when:val('when'),addr:val('addr'),phone:val('phone'),ref:val('ref'),url:val('url'),note:val('note'),f};
+    if(!rec.title){toast('請輸入名稱');return false}
+    if(f.inDate&&f.outDate&&f.outDate<f.inDate){toast('退房日期不能早於入住日期');return false}
+    if(rec.url&&!safeUrl(rec.url)){toast('連結要用 http 開頭');return false}
+    const locText=val('loc'),loc=parseLoc(locText);
+    if(locText&&!loc){toast('看不懂座標。短網址無法讀取，請貼「緯度,經度」');return false}
+    rec.loc=loc||null;
+    if(id)Object.assign(o,rec);else S.info.push({id:uid(),created:Date.now(),...rec});
+    commit();
+  },id?()=>{S.info=S.info.filter(x=>x.id!==id);dropFiles('info:'+id);commit()}:null,form=>{
+    const paint=()=>{
+      const type=$('[name=type]',form).value;
+      $$('[data-g]',form).forEach(g=>g.hidden=g.dataset.g!==type);
+      $('#reflabel').textContent=REF_LABEL[type]||'訂位／訂單代號';
+      $('[name=title]',form).placeholder=TITLE_HINT[type]||'';
+    };
+    $('[name=type]',form).addEventListener('change',paint);paint();
+  });
+}
+
+/* ---------- 匯率換算 ---------- */
+const FX_KEY='hb-fx-v1';
+function fxPanel(){
+  let cache={};try{cache=JSON.parse(localStorage.getItem(FX_KEY)||'{}')}catch(e){}
+  panel('💱 匯率換算',`<div class="row"><label class="f grow">金額<input class="in" type="number" step="any" min="0" id="fx_amt" inputmode="decimal" value="1000"></label><label class="f" style="width:110px">幣別<select class="in" id="fx_cur">${opt(CUR_LIST,'JPY')}</select></label></div>
+    <div class="card" id="fx_out" style="margin-top:10px"></div><div class="muted" style="font-size:12px" id="fx_info"></div>`,()=>{
+    const rates=()=>{
+      const c=$('#fx_cur').value,jpy=S.trip.rate,hit=cache[c];
+      return{c,jpy,twd:c==='TWD'?1:c==='JPY'?jpy:hit?hit.v:0,at:hit&&hit.at};
+    };
+    const paint=()=>{
+      const r=rates(),a=+$('#fx_amt').value||0;
+      if(!r.twd){$('#fx_out').textContent='查詢匯率中…';return}
+      const twd=a*r.twd;
+      $('#fx_out').innerHTML=`<div class="num">NT$${nf(Math.round(twd*100)/100)}</div><div class="muted">≈ ¥${nf(Math.round(twd/r.jpy))}</div>${r.c==='TWD'?'':`<div class="muted" style="font-size:12px">1 ${r.c} ＝ NT$${r.twd}</div>`}`;
+      $('#fx_info').textContent=r.c==='JPY'||r.c==='TWD'?'日幣使用旅程設定的匯率（⚙️ 可修改）。':r.at?`市場匯率，查詢日 ${r.at}。刷卡或換匯的實際匯率通常較差。`:'';
+    };
+    const load=async()=>{
+      const c=$('#fx_cur').value;paint();
+      if(c==='JPY'||c==='TWD'||(cache[c]&&cache[c].at===todayStr()))return;
+      try{cache[c]={v:await fetchTwdRate(c),at:todayStr()};try{localStorage.setItem(FX_KEY,JSON.stringify(cache))}catch(e){}}
+      catch(e){if(!cache[c]){$('#fx_out').textContent='查不到匯率（可能離線）';return}}
+      if($('#fx_cur')&&$('#fx_cur').value===c)paint();
+    };
+    $('#fx_amt').oninput=paint;$('#fx_cur').onchange=load;load();
+  });
+}
+
+/* ---------- 行事曆提醒（.ics，由手機行事曆發通知） ---------- */
+function icsText(o){
+  const esc2=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1');
+  const p=n=>String(n).padStart(2,'0');
+  const utc=d=>`${d.getUTCFullYear()}${p(d.getUTCMonth()+1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}00Z`;
+  const day=s=>s.replace(/-/g,'');
+  const stamp=utc(new Date());
+  const ev=[];
+  const add=(uidv,title,lines,alarm,desc)=>ev.push(['BEGIN:VEVENT','UID:'+uidv+'@travel-handbook','DTSTAMP:'+stamp,...lines,'SUMMARY:'+esc2(title),desc?'DESCRIPTION:'+esc2(desc):'', 'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(title),'TRIGGER:'+alarm,'END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n'));
+  if(o.itin)S.itinerary.filter(i=>i.status!=='skip'&&timeToMin(i.time)!=null).forEach(i=>{
+    const d=dayDate(i.day),m=timeToMin(i.time),tz=/^\s*(台北|桃園)[^→]*→/.test(i.place)?8:9; /* 從台灣出發的行程用台灣時間 */
+    const start=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),0,m-tz*60));
+    const end=new Date(start.getTime()+Math.max(15,stayOf(i))*60000);
+    add(i.id,i.place,['DTSTART:'+utc(start),'DTEND:'+utc(end)],`-PT${o.before}M`,[i.transport,i.note].filter(Boolean).join('\n'));
+  });
+  const allDay=(id,title,date)=>add(id,title,['DTSTART;VALUE=DATE:'+day(date)],'-PT15H','');
+  if(o.dead)S.itinerary.filter(i=>i.deadline&&!['booked','done','skip'].includes(i.status||'')).forEach(i=>allDay('dl-'+i.id,'預約期限：'+i.place,i.deadline));
+  if(o.task)taskAll().filter(t=>t.due&&!t.done).forEach(t=>allDay('tk-'+t.id,'任務到期：'+t.text,t.due));
+  return{count:ev.length,text:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//travel-handbook//zh-TW','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')};
+}
+function icsPanel(){
+  panel('🔔 行程提醒',`<p class="muted" style="margin:0;font-size:13px">把行程匯入手機行事曆，由行事曆在時間到時通知你（網頁本身無法在關閉時通知）。行程改過後要重新匯出。</p>
+    <label class="chk2"><input type="checkbox" id="ic_itin" checked>每個有時間的行程</label><label class="chk2"><input type="checkbox" id="ic_dead" checked>預約期限</label><label class="chk2"><input type="checkbox" id="ic_task" checked>任務截止日（含我的個人任務）</label>
+    <label class="f">行程提前多久提醒<select class="in" id="ic_before">${opt([['15','15 分鐘'],['30','30 分鐘'],['60','1 小時'],['120','2 小時']],'30')}</select></label>
+    <button type="button" class="btn pri" id="ic_go" style="width:100%;margin-top:10px">下載行事曆檔</button>`,()=>{
+    $('#ic_go').onclick=()=>{
+      const r=icsText({itin:$('#ic_itin').checked,dead:$('#ic_dead').checked,task:$('#ic_task').checked,before:+$('#ic_before').value});
+      if(!r.count){toast('沒有可以匯出的項目');return}
+      const url=URL.createObjectURL(new Blob([r.text],{type:'text/calendar'})),a=document.createElement('a');
+      a.href=url;a.download='trip.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+      toast(`已產生 ${r.count} 個提醒，打開下載的檔案加入行事曆`);
+    };
+  });
+}
+
+/* ---------- 旅遊日記 ---------- */
+function diaryPanel(){
+  const list=(S.diary||[]).slice().sort((a,b)=>a.day-b.day||(a.created||0)-(b.created||0));
+  let h='<p class="muted" style="margin:0;font-size:13px">每天的心得和照片，大家都看得到（有網址的人也看得到）。</p>',last=0;
+  list.forEach(x=>{
+    if(x.day!==last){last=x.day;h+=`<div class="h2"><span>Day ${x.day}　${md(Math.min(x.day,dayCount()))}</span></div>`}
+    const photos=filesOf('diary:'+x.id).filter(f=>f.type==='image/jpeg');
+    h+=`<div class="card"><div class="row"><b class="grow">${esc(x.by&&mem(x.by)?mem(x.by).name:'旅伴')}</b><button type="button" class="ed" data-act="x-dedit" data-id="${esc(x.id)}" aria-label="編輯">✎</button></div><div style="white-space:pre-wrap">${esc(x.text)}</div>${photos.length?`<div class="thumbs">${photos.map(f=>`<img alt="" src="${f.data}">`).join('')}</div>`:''}<button type="button" class="btn sm" data-act="x-dfiles" data-id="${esc(x.id)}" style="margin-top:8px">📷 照片${fileCount('diary:'+x.id)}</button></div>`;
+  });
+  if(!list.length)h+='<div class="empty">還沒有日記</div>';
+  h+='<button type="button" class="btn pri" data-act="x-dnew" style="width:100%;margin-top:8px">＋ 寫一篇</button>';
+  panel('📔 旅遊日記',h,()=>{});
+}
+function diaryForm(id){
+  const t=todayStr(),during=t>=S.trip.startDate&&t<=S.trip.endDate;
+  const o=id?S.diary.find(x=>x.id===id):{day:during?Math.round((pd(t)-pd(S.trip.startDate))/864e5)+1:1,text:''};
+  if(!o)return;
+  const days=Array.from({length:dayCount()},(_,k)=>[String(k+1),`Day ${k+1}　${md(k+1)}`]);
+  sheet(id?'編輯日記':'寫日記',`<label class="f">哪一天<select class="in" name="day">${opt(days,String(o.day))}</select></label><label class="f">心得<textarea class="in" name="text" required maxlength="4000" style="height:140px">${esc(o.text)}</textarea></label>`,
+  fd=>{
+    const text=fd.get('text').trim();if(!text){toast('請寫一點內容');return false}
+    if(!S.diary)S.diary=[];
+    if(id)Object.assign(o,{day:+fd.get('day'),text});else S.diary.push({id:uid(),day:+fd.get('day'),text,by:myMember()?ME:'',created:Date.now()});
+    commit();setTimeout(diaryPanel,0);
+  },id?()=>{S.diary=S.diary.filter(x=>x.id!==id);dropFiles('diary:'+id);commit();setTimeout(diaryPanel,0)}:null);
+}
+
+/* ---------- 新功能的按鈕 ---------- */
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act^="x-"]');if(!b||!S&&b.dataset.act!=='x-sos')return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='x-tab'){ui.tab=id;render();scrollTo(0,0)}
+  else if(a==='x-goday'){AUTO_DAY=true;ui.tab='itin';ui.day=+id;render();scrollTo(0,0)}
+  else if(a==='x-addexp')expenseForm();
+  else if(a==='x-sos')sosPanel();
+  else if(a==='x-fx')fxPanel();
+  else if(a==='x-ics')icsPanel();
+  else if(a==='x-diary')diaryPanel();
+  else if(a==='x-dnew')diaryForm();
+  else if(a==='x-dedit')diaryForm(id);
+  else if(a==='x-dfiles')attachPanel('diary:'+id,'日記照片',{imagesOnly:true});
+  else if(a==='x-ifiles'){const c=S.info.find(x=>x.id===id);if(c)attachPanel('info:'+id,c.title,{private:c.type==='門票'||c.type==='航班'})}
+  else if(a==='x-efiles'){const e=S.expenses.find(x=>x.id===id);if(e)attachPanel('exp:'+id,e.title+' 收據',{forcePrivate:!!e.personal,readonly:!canEditExp(e)})}
+  else if(a==='x-ifilter'){INFO_F=id;render()}
+  else if(a==='x-tfcat'){TF.cat=id;render()}
+  else if(a==='x-map')mapOpen(ui.tab==='itin'?ui.day:0);
+  else if(a==='x-mclose')mapClose();
+  else if(a==='x-mday'){MP_DAY=+id;if(MP){MP.mark();mapDraw(true)}}
+  else if(a==='x-mfocus'){if(MP){MP.map.setView([+b.dataset.lat,+b.dataset.lon],16);$('#mp_map').scrollIntoView({block:'nearest'})}}
+  else if(a==='x-medit'){ev.preventDefault();mapClose();itinForm(id)}
+});
+document.addEventListener('change',ev=>{
+  if(ev.target.id==='tf_open'){TF.open=ev.target.checked;render()}
+  else if(ev.target.id==='tf_sort'){TF.sort=ev.target.value;render()}
+});
+/* 地圖視窗裡的連結會被地圖元件攔截，用捕捉階段接手 */
+document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('.leaflet-popup [data-act="x-medit"]');if(a){ev.preventDefault();ev.stopPropagation();const id=a.dataset.id;mapClose();itinForm(id)}},true);
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click',ev=>{
@@ -2601,6 +3173,7 @@ document.addEventListener('click',ev=>{
   else if(a==='migrate')migrateLocal();
   else if(a==='localmode'){D.mode='local';S=load();render()}
   else if(a==='ai')aiPanel();
+  else if(a==='sync-fail')syncPanel();
   else if(a==='ck-seed')ckSeed();
   else if(a==='cycle-status'){const it=S.itinerary.find(x=>x.id===b.dataset.id);if(it){const ord=['','booked','done','skip','tbd'];it.status=ord[(ord.indexOf(it.status||'')+1)%ord.length];commit()}}
   else if(a==='bulk')bulkPanel();
