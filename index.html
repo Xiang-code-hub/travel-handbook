@@ -206,6 +206,19 @@ nav button{min-width:0;min-height:56px}
 .stats{display:flex;gap:8px}.stats div{flex:1;text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 0;font-size:12px;color:var(--sub)}.stats b{display:block;font-size:20px;color:var(--tx)}
 .quick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
 .qa{border:1px solid var(--bd);background:var(--card);border-radius:6px;padding:8px 0;font-size:12px;color:var(--tx)}.qa b{display:block;font-size:20px;font-weight:400}
+.hm-scene{display:block;position:relative;width:100%;padding:0;margin:0 0 10px;border:0;border-radius:12px;overflow:hidden;background:#cfe3fb;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent}.hm-scene svg{display:block;width:100%;height:auto;font-family:inherit}
+.hm-cloud{animation:hmCloud linear infinite}@keyframes hmCloud{from{transform:translateX(-50px)}to{transform:translateX(380px)}}
+.hm-snow{animation:hmSnow linear infinite}@keyframes hmSnow{from{transform:translate(0,-6px)}50%{transform:translate(7px,70px)}to{transform:translate(0,146px)}}
+.hm-buddy{animation:hmHop ease-in-out infinite alternate}@keyframes hmHop{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.hm-sway{animation:hmSway ease-in-out infinite alternate}@keyframes hmSway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.hm-say{opacity:0;animation:hmSay 9s linear infinite}@keyframes hmSay{0%{opacity:0;transform:translateY(5px)}4%,29%{opacity:1;transform:none}33%,100%{opacity:0}}
+.hm-dash{animation:hmDash 1.2s linear infinite}@keyframes hmDash{to{stroke-dashoffset:-9}}
+.hm-pop{position:absolute;bottom:18px;font-style:normal;font-size:20px;line-height:1;pointer-events:none;opacity:0;animation:hmPop 1.2s ease-out forwards}@keyframes hmPop{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-100px) rotate(40deg) scale(1.1)}}
+.hm-scene.jump svg{animation:hmBoing .45s ease}@keyframes hmBoing{35%{transform:scale(1.04)}70%{transform:scale(.99)}}
+.qa b{animation:hmWiggle 6s ease-in-out infinite}.qa:nth-child(2) b{animation-delay:1s}.qa:nth-child(3) b{animation-delay:2s}.qa:nth-child(4) b{animation-delay:3s}.qa:nth-child(5) b{animation-delay:4s}.qa:nth-child(6) b{animation-delay:5s}
+@keyframes hmWiggle{0%,12%,100%{transform:none}3%{transform:translateY(-5px) rotate(-12deg)}6%{transform:rotate(10deg)}9%{transform:translateY(-2px) rotate(-5deg)}}
+.qa{transition:transform .12s}.qa:active{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){.hm-cloud,.hm-snow,.hm-buddy,.hm-sway,.hm-dash,.qa b{animation:none}.hm-say{animation:none}.hm-say:first-of-type{opacity:1}.hm-snow{display:none}}
 .dash{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}.dash>.card{margin:0;min-width:0}
 @media(min-width:640px){.dash{grid-template-columns:1fr 1fr}.dash>.wide{grid-column:1/-1}}
 button.card.tap{display:block;width:100%;text-align:left;color:var(--tx);font:inherit}
@@ -2746,6 +2759,45 @@ function reminders(){
   }
   return out.sort((a,b)=>a.o-b.o).slice(0,6);
 }
+/* 首頁小場景。首頁常因同步而重畫，動畫用「負的起始時間」接續原本的進度，才不會一直從頭播 */
+function homeScene(toGo,during,dayNo){
+  const still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+  const now=performance.now()/1000;
+  const at=(dur,off)=>`animation-duration:${dur}s;animation-delay:-${((now+(off||0))%(dur*2)).toFixed(2)}s`;
+  const cloud=(y,k,dur,off)=>`<g class="hm-cloud" style="${at(dur,off)}"><g transform="translate(0 ${y}) scale(${k})" fill="#fff" opacity=".9"><circle cx="0" cy="0" r="9"/><circle cx="11" cy="-5" r="11"/><circle cx="23" cy="0" r="9"/><rect x="0" y="-2" width="23" height="11"/></g></g>`;
+  let snow='';
+  [14,52,88,121,160,196,228,262,291,322].forEach((x,k)=>{snow+=`<circle class="hm-snow" cx="${x}" cy="0" r="${k%3?1.8:2.6}" fill="#fff" style="${at(4+k%4,k*1.3)}"/>`});
+  const route='M44 58 Q170 -14 296 50';
+  const plane=`<path d="M12 0L2 -2.5L-3 -11L-6.5 -11L-4.5 -2.5L-9 -2L-11.5 -6L-14 -6L-12.5 0L-14 6L-11.5 6L-9 2L-4.5 2.5L-6.5 11L-3 11L2 2.5Z" fill="#fff" stroke="#2a62a8" stroke-width="1.4" stroke-linejoin="round"/>`;
+  const fly=still?`<g transform="translate(170 22)">${plane}</g>`:`<g>${plane}<animateMotion dur="9s" repeatCount="indefinite" rotate="auto" begin="-${(now%9).toFixed(2)}s" path="${route}"/></g>`;
+  const tag=(x,y,text)=>`<g transform="translate(${x} ${y})"><rect x="-19" y="-10" width="38" height="18" rx="9" fill="#fffdf8" stroke="#c9d5e6"/><text y="3" font-size="10.5" font-weight="700" text-anchor="middle" fill="#2a62a8">${text}</text></g>`;
+  const deco=(x,y,icon,size,off)=>`<g transform="translate(${x} ${y})"><g class="hm-sway" style="${at(2.4,off)}"><text font-size="${size}" text-anchor="middle">${icon}</text></g></g>`;
+  const list=S.members.filter(m=>!m.removed).slice(0,6),gap=Math.min(44,200/Math.max(1,list.length));
+  const buddies=list.map((m,k)=>`<g transform="translate(${170+(k-(list.length-1)/2)*gap} 134)"><ellipse cy="1" rx="10" ry="2.5" fill="#000" opacity=".12"/><g class="hm-buddy" style="${at(.7,k*.23)}"><g text-anchor="middle">${avatarSvg(m)}</g></g></g>`).join('');
+  const words=toGo>0?[`還有 ${toGo} 天！`,'行李收了沒？','拉麵等我 🍜']:during?[`第 ${dayNo} 天衝呀！`,'肚子餓了～','拍照拍照 📸']:['好想再去一次','照片整理了嗎？','下次去哪玩？'];
+  const bubble=words.map((w,k)=>`<g class="hm-say" style="animation-delay:-${((now+(3-k)*3)%9).toFixed(2)}s"><rect x="122" y="66" width="96" height="21" rx="10.5" fill="#fff" stroke="#e8b4c0"/><path d="M165 86L170 93L176 86Z" fill="#fff"/><text x="170" y="80.5" font-size="11" font-weight="700" text-anchor="middle" fill="#a8324a">${esc(w)}</text></g>`).join('');
+  return `<button type="button" class="hm-scene" data-act="x-party" aria-label="旅行小動畫，點一下撒花"><svg viewBox="0 0 340 142" aria-hidden="true">
+    <defs><linearGradient id="hmSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe3fb"/><stop offset="1" stop-color="#fbe3ea"/></linearGradient></defs>
+    <rect width="340" height="142" fill="url(#hmSky)"/>
+    ${cloud(30,1,34,0)}${cloud(62,.7,46,21)}
+    <path d="${route}" fill="none" stroke="#6f93c4" stroke-width="1.6" stroke-dasharray="3 6" stroke-linecap="round" class="hm-dash"/>
+    ${tag(34,68,'台灣')}${tag(305,60,'日本')}${fly}
+    <path d="M0 122Q70 98 150 120T340 112V142H0Z" fill="#fff"/><path d="M0 132Q90 118 180 133T340 128V142H0Z" fill="#eef3fb"/>
+    ${deco(26,122,'⛩️',24,0)}${deco(60,134,'🍑',17,.8)}${deco(282,134,'🐙',17,1.6)}${deco(314,120,'🏯',26,.4)}
+    ${snow}${buddies}${bubble}
+  </svg></button>`;
+}
+/* 點一下小場景：撒花 */
+function party(box){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const icons=['🌸','❄️','✨','🍡','🎉','💕','🍣','🗻'];
+  for(let k=0;k<14;k++){
+    const el=document.createElement('i');el.className='hm-pop';el.textContent=icons[Math.floor(Math.random()*icons.length)];
+    el.style.left=(8+Math.random()*84)+'%';el.style.setProperty('--dx',(Math.random()*80-40)+'px');el.style.animationDelay=(Math.random()*.25)+'s';
+    box.appendChild(el);el.addEventListener('animationend',()=>el.remove());
+  }
+  box.classList.remove('jump');void box.offsetWidth;box.classList.add('jump');
+}
 function vHome(){
   const s=S.trip.startDate,e=S.trip.endDate,t=todayStr(),n=dayCount(),act=S.members.filter(m=>!m.removed);
   const toGo=daysTo(s),during=t>=s&&t<=e,dayNo=during?Math.round((pd(t)-pd(s))/864e5)+1:0;
@@ -2754,7 +2806,7 @@ function vHome(){
   const q=(act2,icon,label)=>`<button type="button" class="qa" data-act="${act2}"><b>${icon}</b>${label}</button>`;
   let h='';
   if(navigator.onLine===false)h+='<div class="card offbar">📴 目前離線：可以查看已儲存的資料，修改會在連網後上傳。</div>';
-  h+=`<div class="card hero"><div class="hero-t">${esc(S.trip.title)}</div><div>📍 ${esc(destOf())}</div><div class="muted">${md(1)} 出發 ・ ${md(n)} 回程</div>
+  h+=`<div class="card hero">${homeScene(toGo,during,dayNo)}<div class="hero-t">${esc(S.trip.title)}</div><div>📍 ${esc(destOf())}</div><div class="muted">${md(1)} 出發 ・ ${md(n)} 回程</div>
     <div class="hero-big">${toGo>0?`<span>${toGo}</span> 天後出發`:during?`旅行第 <span>${dayNo}</span> 天`:'旅程已結束'}</div>
     <div class="stats"><div><b>${n}</b>天</div><div><b>${act.length}</b>人</div><div><b>${S.itinerary.filter(i=>i.status!=='skip').length}</b>個行程</div></div></div>`;
   h+=`<div class="quick">${q('x-addexp','💴','記一筆')}${q('x-map','🗺️','地圖')}${q('x-fx','💱','換算')}${q('x-diary','📔','日記')}${q('x-ics','🔔','提醒')}${q('x-sos','🆘','求助')}</div>`;
@@ -3126,6 +3178,7 @@ document.addEventListener('click',ev=>{
   else if(a==='x-goday'){AUTO_DAY=true;ui.tab='itin';ui.day=+id;render();scrollTo(0,0)}
   else if(a==='x-addexp')expenseForm();
   else if(a==='x-sos')sosPanel();
+  else if(a==='x-party')party(b);
   else if(a==='x-fx')fxPanel();
   else if(a==='x-ics')icsPanel();
   else if(a==='x-diary')diaryPanel();
