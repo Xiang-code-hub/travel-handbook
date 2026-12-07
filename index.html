@@ -160,6 +160,13 @@ a.sosbig{height:52px;display:flex;align-items:center;justify-content:center;text
 .tm{flex:none;font-size:15px;line-height:1.35}
 .tm .te{display:inline-block;color:var(--sub);font-weight:600;white-space:nowrap}
 .tm .te.dflt{opacity:.65}
+
+.mapcard{padding:10px 10px 8px;overflow:hidden}.maphead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.maphead b{flex:1;font-size:15px}.maphead .btn{height:34px;padding:0 10px;font-size:13px}
+.mapnow{font-size:13px;margin:6px 2px 2px;color:var(--tx)}.mapsvg{display:block;width:100%;height:auto;margin-top:4px;background:#f3ecd9;border-radius:12px}
+.mapsvg text{font-family:inherit;fill:#262a33;text-anchor:middle}.mapsvg .halo{paint-order:stroke;stroke:#fffdf8;stroke-width:3px;stroke-linejoin:round}
+.hop{animation:hop .36s ease-in-out infinite alternate}@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.hop{animation:none}}
+.looks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.looks button{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:6px 2px;font-size:12px}.looks button.on{border-color:var(--pri);background:var(--chip)}.looks svg{display:block;width:100%;height:56px}
 </style>
 <meta name="robots" content="noindex"><script>try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}</script></head>
 <body>
@@ -1390,8 +1397,114 @@ function render(){
   $('#fab').style.display='';
   $('#main').innerHTML=smartCard()+(ui.tab==='itin'?vItin():ui.tab==='split'?vSplit():ui.tab==='check'?vCheck():ui.tab==='info'?vInfo():vBudget());
   smartKick();
-  if(ui.tab==='itin'&&!Q)refreshLegs();
+  if(ui.tab==='itin'&&!Q){refreshLegs();placeBuddies()}
   if(ui.tab==='itin')ensureWeather();
+}
+
+/* ---------- 路線圖與小人物（依行程時間移動，不是 GPS 定位） ---------- */
+const LOOKS=[['kimono','和服'],['winter','冬裝'],['ninja','忍者'],['neko','招財貓']];
+const BUDDY_COLORS=['#d9412f','#2a62a8','#2e7d4f','#b4578f','#c98a12','#6b4fa0','#1d8a8a','#8a5a36'];
+const MAP_W=340,MAP_ROW=112,MAP_TOP=70,MAP_X=[58,170,282];
+let MAP_OPEN=true,MAP_PLAY=null,MAP_RAF=0,MAP_STOPS=[];
+try{MAP_OPEN=localStorage.getItem('hb-map')!=='0'}catch(e){}
+const lookOf=(m,k)=>LOOKS.some(l=>l[0]===m.look)?m.look:LOOKS[k%LOOKS.length][0];
+function buddySvg(look,color){
+  const skin='#ffe0c2',eye=y=>`<circle cx="-3" cy="${y}" r="1.3" fill="#262a33"/><circle cx="3" cy="${y}" r="1.3" fill="#262a33"/>`;
+  const legs='<path d="M-4 -6V0M4 -6V0" stroke="#3b3f4a" stroke-width="3.5" stroke-linecap="round"/>';
+  if(look==='kimono')return legs+`<path d="M-7 -19H7L10 -3H-10Z" fill="${color}"/><rect x="-8" y="-13" width="16" height="4" fill="#f4c95d"/><path d="M-4 -19L0 -14L4 -19" fill="none" stroke="#fff" stroke-width="1.5"/><circle cy="-27" r="9" fill="${skin}"/><path d="M-9 -27a9 9 0 0 1 18 0q-9 -6 -18 0Z" fill="#4a3327"/><circle cy="-37" r="3.5" fill="#4a3327"/><circle cx="5" cy="-35" r="2.5" fill="#f58ca0"/>`+eye(-26);
+  if(look==='winter')return legs+`<rect x="-9" y="-20" width="18" height="15" rx="6" fill="${color}"/><path d="M0 -18V-6" stroke="#fff" stroke-width="1.2"/><circle cy="-27" r="9" fill="${skin}"/><path d="M-9.5 -29a9.5 9 0 0 1 19 0Z" fill="${color}"/><rect x="-10" y="-31" width="20" height="3.5" rx="1.7" fill="#fff"/><circle cy="-39" r="3" fill="#fff"/><rect x="-8" y="-20" width="16" height="4" rx="2" fill="#fff"/>`+eye(-25);
+  if(look==='ninja')return legs+`<rect x="-8" y="-20" width="16" height="15" rx="4" fill="#33384a"/><rect x="-8" y="-12" width="16" height="3" fill="${color}"/><circle cy="-27" r="9.5" fill="#33384a"/><rect x="-7" y="-30" width="14" height="6" rx="3" fill="${skin}"/><path d="M-8 -33H8" stroke="${color}" stroke-width="3"/><path d="M8 -33l6 -3M8 -33l6 2" stroke="${color}" stroke-width="2"/>`+eye(-27);
+  return legs+`<rect x="-8" y="-20" width="16" height="15" rx="6" fill="#fff" stroke="#c9bfa8"/><path d="M-9 -31L-8 -40L-2 -35ZM9 -31L8 -40L2 -35Z" fill="#fff" stroke="#c9bfa8"/><circle cy="-27" r="9.5" fill="#fff" stroke="#c9bfa8"/><rect x="-8" y="-20" width="16" height="4" rx="2" fill="${color}"/><circle cy="-15" r="2.8" fill="#f4c95d"/><path d="M-12 -25h6M-12 -22l6 -1M12 -25h-6M12 -22l-6 -1" stroke="#9a917c" stroke-width=".8"/><circle cx="0" cy="-24" r="1" fill="#e5707f"/>`+eye(-28);
+}
+function stopIcon(i){
+  const t=(i.place||'')+' '+(i.transport||''),c=i.budget?catOf(i.budget.category):'';
+  const r=[[/機場|空港|航班|班機|飛機|✈/,'✈️'],[/神社|大社|稻荷|寺|鳥居/,'⛩️'],[/城/,'🏯'],[/樂園|遊園|環球|USJ|影城/i,'🎡'],[/後樂園|公園|庭園|花/,'🌸'],[/水族館|海遊館/,'🐟'],[/拉麵|烏龍|麵/,'🍜'],[/壽司/,'🍣'],[/燒肉|和牛/,'🥩'],[/咖啡|甜點|喫茶/,'🍰'],[/早餐|午餐|晚餐|宵夜|餐|食堂|居酒屋|市場/,'🍽️'],[/溫泉|湯|風呂/,'♨️'],[/飯店|旅館|民宿|住宿|ホテル|hotel|check ?in|入住|退房/i,'🏨'],[/購物|百貨|商店街|唐吉|藥妝|outlet|mall/i,'🛍️'],[/車站|駅|站$/,'🚉']];
+  if(/後樂園/.test(t))return '🌸';
+  const f=r.find(x=>x[0].test(t));if(f)return f[1];
+  return c==='住宿'?'🏨':c==='餐飲'?'🍽️':c==='購物'?'🛍️':c==='門票'?'🎫':c==='交通'?'🚉':'📍';
+}
+const stopXY=k=>{const row=Math.floor(k/3),col=k%3;return{x:MAP_X[row%2?2-col:col],y:MAP_TOP+row*MAP_ROW}};
+function legPath(k){
+  const a=stopXY(k),b=stopXY(k+1);
+  if(a.y===b.y)return `M${a.x} ${a.y}Q${(a.x+b.x)/2} ${a.y+(k%2?16:-16)} ${b.x} ${b.y}`;
+  const out=a.x>MAP_W/2?52:-52;
+  return `M${a.x} ${a.y}C${a.x+out} ${a.y+10} ${b.x+out} ${b.y-10} ${b.x} ${b.y}`;
+}
+const isToday=d=>{const x=dayDate(d),n=new Date();return x.getFullYear()===n.getFullYear()&&x.getMonth()===n.getMonth()&&x.getDate()===n.getDate()};
+/* 回傳小人物目前位置：at=第幾站；leg>0 代表正走向下一站的進度 */
+function mapSpot(){
+  const li=MAP_STOPS,last=li.length-1,name=i=>li[i].place;
+  if(!isToday(ui.day)){
+    const t=todayStr();
+    if(t>S.trip.endDate||(t>=S.trip.startDate&&Math.round((pd(t)-pd(S.trip.startDate))/864e5)+1>ui.day))return{at:last,leg:0,text:'這天的行程已經走完了'};
+    return{at:0,leg:0,text:'按「▶ 播放」預覽這天的路線'};
+  }
+  const n=new Date(),now=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
+  let k=-1;li.forEach((i,j)=>{const s=timeToMin(i.time);if(s!=null&&s<=now)k=j});
+  if(k<0)return{at:0,leg:0,text:`準備出發：第一站「${name(0)}」`};
+  const s=timeToMin(li[k].time),end=s+stayOf(li[k]),next=k<last?timeToMin(li[k+1].time):null;
+  if(now<end)return{at:k,leg:0,text:`現在：在「${name(k)}」（${timeRangeText(li[k])}）`};
+  if(next!=null&&next>end){const p=Math.min(.97,Math.max(.03,(now-end)/(next-end)));return{at:k,leg:p,text:`移動中：${name(k)} → ${name(k+1)}（${hmShort(next)} 到）`}}
+  if(k===last)return{at:last,leg:0,text:'今天的行程走完了，辛苦了！'};
+  return{at:k,leg:0,text:`現在：在「${name(k)}」附近`};
+}
+function playSpot(){
+  const WALK=1500,STAY=800,last=MAP_STOPS.length-1,t=performance.now()-MAP_PLAY.t0,unit=WALK+STAY;
+  if(t>=last*unit+STAY){MAP_PLAY=null;return null}
+  const k=Math.min(last,Math.floor(t/unit)),r=t-k*unit;
+  if(r<STAY||k===last)return{at:k,leg:0,text:`第 ${k+1} 站：${MAP_STOPS[k].place}（${timeRangeText(MAP_STOPS[k])}）`};
+  return{at:k,leg:(r-STAY)/WALK,text:`前往「${MAP_STOPS[k+1].place}」…`};
+}
+function placeBuddies(){
+  const g=$('#buddies');if(!g||!MAP_STOPS.length)return;
+  if(MAP_PLAY&&MAP_PLAY.day!==ui.day)MAP_PLAY=null;
+  const sp=(MAP_PLAY&&playSpot())||mapSpot();
+  let p=stopXY(sp.at);
+  if(sp.leg>0){const el=$('#leg'+sp.at);if(el)p=el.getPointAtLength(el.getTotalLength()*sp.leg)}
+  const half=+g.dataset.half,x=Math.max(half,Math.min(MAP_W-half,p.x));
+  g.setAttribute('transform',`translate(${x.toFixed(1)} ${(p.y-17).toFixed(1)})`);
+  $$('.bd2',g).forEach(b=>b.classList.toggle('hop',sp.leg>0));
+  const now=$('#mapNow');if(now&&now.textContent!==sp.text)now.textContent=sp.text;
+  const btn=$('#mapPlayBtn'),label=MAP_PLAY?'■ 停止':'▶ 播放';if(btn&&btn.textContent!==label)btn.textContent=label;
+}
+function mapLoop(){placeBuddies();if(MAP_PLAY)MAP_RAF=requestAnimationFrame(mapLoop)}
+function mapPlay(){
+  cancelAnimationFrame(MAP_RAF);
+  MAP_PLAY=MAP_PLAY?null:{day:ui.day,t0:performance.now()};
+  mapLoop();
+}
+setInterval(()=>{if(!MAP_PLAY&&S&&ui.tab==='itin')placeBuddies()},15000);
+function mapCard(li){
+  MAP_STOPS=li.filter(i=>i.status!=='skip');
+  if(!MAP_STOPS.length)return '';
+  let h=`<div class="card mapcard"><div class="maphead"><b>🗾 今天的路線</b>`;
+  if(MAP_OPEN){
+    if(MAP_STOPS.length>1)h+='<button type="button" class="btn sm" id="mapPlayBtn" data-act="map-play">▶ 播放</button>';
+    if(myMember())h+='<button type="button" class="btn sm" data-act="map-look">換造型</button>';
+  }
+  h+=`<button type="button" class="btn sm" data-act="map-toggle">${MAP_OPEN?'收合':'展開'}</button></div>`;
+  if(!MAP_OPEN)return h+'</div>';
+  const H=MAP_TOP+Math.floor((MAP_STOPS.length-1)/3)*MAP_ROW+48;
+  h+=`<div class="mapnow" id="mapNow" aria-live="polite"></div><svg class="mapsvg" viewBox="0 0 ${MAP_W} ${H}" role="img" aria-label="Day ${ui.day} 路線圖">`;
+  for(let k=0;k<MAP_STOPS.length-1;k++)h+=`<path id="leg${k}" d="${legPath(k)}" fill="none" stroke="#b9945c" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+  MAP_STOPS.forEach((i,k)=>{
+    const p=stopXY(k),nm=[...(i.place||'')],short=nm.length>8?nm.slice(0,7).join('')+'…':nm.join('');
+    h+=`<g><circle cx="${p.x}" cy="${p.y}" r="17" fill="#fffdf8" stroke="${i.status==='done'?'#2e7d4f':'#c8372d'}" stroke-width="2.5"/><text x="${p.x}" y="${p.y+6}" font-size="17">${stopIcon(i)}</text><text class="halo" x="${p.x}" y="${p.y+29}" font-size="11" font-weight="700">${esc(short)}</text><text class="halo" x="${p.x}" y="${p.y+41}" font-size="10">${esc(timeToMin(i.time)==null?'':timeRangeText(i))}</text></g>`;
+  });
+  const act=S.members.filter(m=>!m.removed),me=myMember()?ME:null,gap=Math.min(30,150/Math.max(1,act.length));
+  h+=`<g id="buddies" data-half="${(act.length-1)*gap/2+18}">`;
+  act.forEach((m,k)=>{
+    const x=(k-(act.length-1)/2)*gap,mine=m.id===me;
+    h+=`<g transform="translate(${x.toFixed(1)} 0)${mine?' scale(1.18)':''}"><g class="bd2" style="animation-delay:-${k*0.13}s">${buddySvg(lookOf(m,k),BUDDY_COLORS[S.members.indexOf(m)%BUDDY_COLORS.length])}<text class="halo" y="${act.length>4&&k%2?-52:-43}" font-size="9.5" font-weight="${mine?700:400}">${esc([...m.name].slice(0,act.length>4?2:3).join(''))}</text></g></g>`;
+  });
+  return h+'</g></svg><div class="muted" style="font-size:11.5px;margin-top:4px">依行程時間移動（示意圖，不是實際位置）</div></div>';
+}
+function lookForm(){
+  const m=myMember();if(!m)return;
+  const k=S.members.filter(x=>!x.removed).indexOf(m),color=BUDDY_COLORS[S.members.indexOf(m)%BUDDY_COLORS.length],cur=lookOf(m,k);
+  panel('選擇我的造型',`<div class="looks">${LOOKS.map(l=>`<button type="button" class="${l[0]===cur?'on':''}" data-look="${l[0]}"><svg viewBox="-18 -44 36 46">${buddySvg(l[0],color)}</svg>${l[1]}</button>`).join('')}</div><p class="muted" style="font-size:12px">其他旅伴也會看到你選的造型。</p>`,()=>{
+    $$('#f [data-look]').forEach(b=>b.onclick=()=>{const me=myMember();if(me){me.look=b.dataset.look;commit()}$('#dlg').close()});
+  });
 }
 
 function itinCard(i){
@@ -1430,6 +1543,7 @@ function vItin(){
   for(let d=1;d<=n;d++)h+=`<button class="dt ${d===ui.day?'on':''}" data-act="day" data-d="${d}">Day ${d}<small>${md(d)}${wxMini(d)}</small></button>`;
   h+='</div>'+wxLine(ui.day);
   const li=S.itinerary.filter(i=>i.day===ui.day).sort(byTime);
+  h+=mapCard(li);
   const est=li.reduce((s,i)=>s+(i.budget?toCents(i.budget.amount,i.budget.currency):0),0);
   if(est)h+=`<div class="h2"><span>本日預估花費</span><span>${money(est)}</span></div>`;
   {
@@ -1647,7 +1761,8 @@ function settings(){
     const s=fd.get('s'),e=fd.get('e');
     if(e<s){toast('回程日不能早於出發日');return false}
     S.trip={...S.trip,title:fd.get('title').trim(),startDate:s,endDate:e,rate:+fd.get('rate'),rateAt:fd.get('rateAt')||''};
-    S.members=rows.map(r=>r.removed?{id:r.id,name:r.name,removed:true}:{id:r.id,name:r.name}).concat(soft);
+    const looks=new Map(S.members.map(m=>[m.id,m.look]));
+    S.members=rows.map(r=>r.removed?{id:r.id,name:r.name,removed:true}:{id:r.id,name:r.name}).concat(soft).map(m=>looks.get(m.id)?{...m,look:looks.get(m.id)}:m);
     const n=dayCount();S.itinerary.forEach(i=>{if(i.day>n)i.day=n});
     if(ui.day>n)ui.day=n;
     commit();
@@ -1708,6 +1823,9 @@ document.addEventListener('click',ev=>{
   const a=b.dataset.act;
   if(a==='day'){ui.day=+b.dataset.d;render()}
   else if(a==='edit-itin')itinForm(b.dataset.id);
+  else if(a==='map-play')mapPlay();
+  else if(a==='map-look')lookForm();
+  else if(a==='map-toggle'){MAP_OPEN=!MAP_OPEN;MAP_PLAY=null;try{localStorage.setItem('hb-map',MAP_OPEN?'1':'0')}catch(e){}render()}
   else if(a==='edit-exp')expenseForm(b.dataset.id);
   else if(a==='reload')location.reload();
   else if(a==='migrate')migrateLocal();
