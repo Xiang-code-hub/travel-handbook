@@ -173,6 +173,7 @@ a.sosbig{height:52px;display:flex;align-items:center;justify-content:center;text
 .drop{animation:fall 1.1s linear infinite}.flake{animation:fall 3.2s linear infinite}@keyframes fall{from{transform:translateY(-30px);opacity:0}20%{opacity:.85}to{transform:translateY(60px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pulse,.drop,.flake{animation:none}}
 .poster{display:block;width:100%;height:auto;margin-top:6px;border-radius:14px}.poster .spot{cursor:pointer}.poster .spot:focus{outline:none}.poster .spot:focus-visible{outline:2px solid var(--pri)}.shot{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;margin-top:8px}
+.artbox{border:1px dashed var(--bd);border-radius:14px;padding:10px;margin-top:8px}.artbox .art{display:block;width:100%;height:auto;border-radius:10px;margin-top:8px;cursor:zoom-in}.artzoom{max-height:60vh;overflow:auto;margin-top:8px;-webkit-overflow-scrolling:touch}.artzoom img{display:block;width:100%;height:auto;cursor:zoom-in}.artzoom.big img{width:260%;max-width:none;cursor:zoom-out}
 .spotit{border-top:1px solid var(--bd);padding:8px 0}
 #pocket{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:19;max-width:560px;margin:0 auto;pointer-events:none}
 #pocket>*{pointer-events:auto}
@@ -233,11 +234,11 @@ function defaultState(){
       {id:uid(),day:1,time:'11:10',place:'桃園機場 → 岡山機場',transport:'飛機',note:'去程航班，建議 09:00 前抵達機場',mapUrl:'',budget:{category:'交通',amount:0,currency:'TWD'}},
       {id:uid(),day:5,time:'07:15',place:'大阪（關西機場）→ 桃園機場',transport:'飛機',note:'回程航班，請提早出發前往機場',mapUrl:'',budget:{category:'交通',amount:0,currency:'TWD'}}
     ],
-    expenses:[],checklist:[],info:[],mine:[],wish:[]};
+    expenses:[],checklist:[],info:[],mine:[],wish:[],art:[]};
 }
 let S=null;
 function load(){
-  try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(valid(d)){d.checklist=d.checklist||[];d.info=d.info||[];d.mine=d.mine||[];d.wish=d.wish||[];return d}}}catch(e){}
+  try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(valid(d)){d.checklist=d.checklist||[];d.info=d.info||[];d.mine=d.mine||[];d.wish=d.wish||[];d.art=d.art||[];return d}}}catch(e){}
   return defaultState();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1475,7 +1476,7 @@ async function smartAsk(){
 const FB_CONFIG={apiKey:"AIzaSyAJ54IoADTIGDcdPdQ9CmYE1o_ot2Chl1U",authDomain:"travel-handbook-5a9eb.firebaseapp.com",projectId:"travel-handbook-5a9eb",storageBucket:"travel-handbook-5a9eb.firebasestorage.app",messagingSenderId:"138808503102",appId:"1:138808503102:web:2456b1f665ab2eef2dda6f"};
 const FB_TRIP='D6v4TDL1n0DI94sFdUMjl-GA';
 let UID=null;
-const D={mode:'loading',db:null,base:new Map(),remote:{trip:null,itin:new Map(),exp:new Map(),pers:new Map(),ck:new Map(),info:new Map(),wish:new Map()},got:{trip:false,itin:false,exp:false,pers:false},pending:0,empty:false};
+const D={mode:'loading',db:null,base:new Map(),remote:{trip:null,itin:new Map(),exp:new Map(),pers:new Map(),ck:new Map(),info:new Map(),wish:new Map(),art:new Map()},got:{trip:false,itin:false,exp:false,pers:false},pending:0,empty:false};
 const sj=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,key)=>(o[key]=x[key],o),{}):x);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function syncText(){return D.mode==='db'?(D.pending?'☁ 同步中…':'☁ 已同步'):'僅存本機（未連線）'}
@@ -1516,6 +1517,7 @@ function docsOf(s){
   (s.info||[]).forEach(c=>m.set('meta/info_'+c.id,sj(c)));
   (s.mine||[]).forEach(c=>m.set('pcheck/'+c.id,sj(c)));
   (s.wish||[]).forEach(c=>m.set('meta/wish_'+c.id,sj(c)));
+  (s.art||[]).forEach(c=>m.set('meta/art_'+c.id,sj(c)));
   return m;
 }
 const fbPath=k=>{const i=k.indexOf('/'),c=k.slice(0,i),id=k.slice(i+1);return c==='personal'?`trips/${FB_TRIP}/people/${UID}/personal/${id}`:c==='pcheck'?`trips/${FB_TRIP}/people/${UID}/personal/ck_${id}`:`trips/${FB_TRIP}/${c}/${id}`};
@@ -1526,7 +1528,7 @@ function applyRemote(){
   if(!t){S=null;D.empty=true}
   else{
     D.empty=false;
-    S={version:1,trip:{title:t.title,startDate:t.startDate,endDate:t.endDate,rate:t.rate,rateAt:t.rateAt||'',budgetTotal:t.budgetTotal||0},members:t.members||[],itinerary:[...D.remote.itin.values()],expenses:[...D.remote.exp.values(),...[...D.remote.pers.values()].filter(x=>x.kind!=='ck')],checklist:[...D.remote.ck.values()],info:[...D.remote.info.values()],mine:[...D.remote.pers.values()].filter(x=>x.kind==='ck'),wish:[...D.remote.wish.values()]};
+    S={version:1,trip:{title:t.title,startDate:t.startDate,endDate:t.endDate,rate:t.rate,rateAt:t.rateAt||'',budgetTotal:t.budgetTotal||0},members:t.members||[],itinerary:[...D.remote.itin.values()],expenses:[...D.remote.exp.values(),...[...D.remote.pers.values()].filter(x=>x.kind!=='ck')],checklist:[...D.remote.ck.values()],info:[...D.remote.info.values()],mine:[...D.remote.pers.values()].filter(x=>x.kind==='ck'),wish:[...D.remote.wish.values()],art:[...D.remote.art.values()]};
     S.expenses.forEach(e=>{e.shares=e.shares||{}});
   }
   D.base=S?docsOf(S):new Map();
@@ -1559,7 +1561,7 @@ async function initData(){
     D.mode='local';S=load();render();toast('無法連線到雲端，暫時使用本機模式');return;
   }
   const base='trips/'+FB_TRIP,err=e=>toast('連線錯誤：'+((e&&e.code)||e));
-  D.db.collection(base+'/meta').onSnapshot(q=>{let t=null;const ck=new Map(),inf=new Map(),wi=new Map();q.docs.forEach(d=>{const x=clone(d.data());if(d.id==='main')t=x;else if(d.id.startsWith('ck_'))ck.set(d.id,x);else if(d.id.startsWith('info_'))inf.set(d.id,x);else if(d.id.startsWith('wish_'))wi.set(d.id,x)});D.remote.trip=t;D.remote.ck=ck;D.remote.info=inf;D.remote.wish=wi;D.got.trip=true;applyRemote()},err);
+  D.db.collection(base+'/meta').onSnapshot(q=>{let t=null;const ck=new Map(),inf=new Map(),wi=new Map(),ar=new Map();q.docs.forEach(d=>{const x=clone(d.data());if(d.id==='main')t=x;else if(d.id.startsWith('ck_'))ck.set(d.id,x);else if(d.id.startsWith('info_'))inf.set(d.id,x);else if(d.id.startsWith('wish_'))wi.set(d.id,x);else if(d.id.startsWith('art_'))ar.set(d.id,x)});D.remote.art=ar;D.remote.trip=t;D.remote.ck=ck;D.remote.info=inf;D.remote.wish=wi;D.got.trip=true;applyRemote()},err);
   D.db.collection(base+'/itinerary').onSnapshot(q=>{D.remote.itin=new Map(q.docs.map(d=>[d.id,clone(d.data())]));D.got.itin=true;applyRemote()},err);
   D.db.collection(base+'/expenses').onSnapshot(q=>{D.remote.exp=new Map(q.docs.map(d=>[d.id,clone(d.data())]));D.got.exp=true;applyRemote()},err);
   D.db.collection(base+'/people/'+UID+'/personal').onSnapshot(q=>{D.remote.pers=new Map(q.docs.map(d=>[d.id,clone(d.data())]));D.got.pers=true;applyRemote()},err);
@@ -1938,6 +1940,89 @@ async function savePoster(){
     });
   }catch(e){toast('無法產生圖片，請直接用手機截圖')}
 }
+/* ---------- AI 手繪行程圖：整理生圖指令，再把成品放回手冊 ---------- */
+const ART_MAX=700000; /* Firestore 單一文件上限約 1MB */
+const artOf=()=>{const a=(S.art||[]).find(x=>x.id==='main');return a&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.img)?a:null};
+const artHidden=i=>kindOf(i)==='stay'||/飯店|旅館|民宿|青旅|住宿|入住|退房|INN|Hotel|Hostel|Cabin|機場|空港|航廈|登機|桃園|航班/i.test(String(i.place||''));
+function artPrompt(){
+  const days=posterDays(),act=S.members.filter(m=>!m.removed).length||1;
+  const title=S.trip.title.replace(/^日本[：:]\s*/,'');
+  const lines=days.map((day,n)=>{
+    const names=[];
+    day.li.forEach(i=>{
+      if(artHidden(i))return;
+      const t=placeOf(i).split(/[／\/]/)[0].trim();
+      if(t&&names[names.length-1]!==t)names.push(t);
+    });
+    if(n===0&&day.li.some(i=>/桃園.*→/.test(i.place)))names.unshift('搭飛機抵達日本');
+    if(n===days.length-1&&day.li.some(i=>leaveBy(i)))names.push('搭飛機回台灣');
+    return `Day ${day.d} ${md(day.d)}：${names.join(' → ')||'自由活動'}`;
+  });
+  return `請畫一張手繪水彩風格的日本旅遊行程地圖圖片。
+版面：橫式，米白色紙張背景，依天數分區，用虛線箭頭依序串起景點。
+插畫：每個景點配一個可愛小插畫（建築、美食或交通工具），加上 ${act} 個 Q 版旅人。
+標題：${title}（${S.trip.startDate.replace(/-/g,'/')}－${S.trip.endDate.replace(/-/g,'/')}）
+
+行程：
+${lines.join('\n')}
+
+重要：所有文字使用繁體中文，字要大而清楚，地名照上面一字不改；不要加入沒有列出的地點、飯店名稱或航班時間。`;
+}
+function artPromptPanel(){
+  panel('複製生圖指令',`<p class="muted" style="margin:0;font-size:13px">1. 按「複製指令」<br>2. 打開 Gemini 貼上送出<br>3. 滿意後把圖片存到手機，回來按「上傳行程圖」<br>指令依目前行程產生，不含住宿名稱和航班時間；貼上前可以直接在框裡修改。</p><textarea class="code" id="art_tx">${esc(artPrompt())}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn pri grow" id="art_cp">複製指令</button><a class="btn grow" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="text-decoration:none;display:flex;align-items:center;justify-content:center">打開 Gemini</a></div>`,()=>{
+    $('#art_cp').onclick=()=>{const ta=$('#art_tx');toast(copyText(ta.value,ta)?'已複製，貼到 Gemini 送出':'請長按文字框手動複製')};
+  });
+}
+/* 長邊縮到 1600px，再逐步壓到雲端放得下 */
+function shrinkArt(file){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      let out='';
+      for(const [side,q] of [[1600,.86],[1600,.76],[1400,.74],[1200,.72],[1000,.68],[800,.6]]){
+        const k=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+        const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+        out=c.toDataURL('image/jpeg',q);
+        if(out.length<=ART_MAX)break;
+      }
+      URL.revokeObjectURL(url);
+      if(out.length<=ART_MAX)res(out);else rej(new Error('big'));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('read'))};
+    img.src=url;
+  });
+}
+function artUpload(){
+  const has=!!artOf();
+  panel(has?'換一張行程圖':'上傳行程圖',`<p class="muted" style="margin:0;font-size:13px">手冊沒有密碼，<b>知道網址的人都看得到這張圖</b>。上傳前請檢查圖上的文字有沒有寫錯。${has?'<br>新圖片會取代目前這張。':''}</p><input type="file" id="art_file" accept="image/*" hidden><div class="row" style="margin-top:12px"><button type="button" class="btn pri grow" id="art_pick">選擇圖片</button></div>`,()=>{
+    $('#art_pick').onclick=()=>$('#art_file').click();
+    $('#art_file').onchange=async ev=>{
+      const f=ev.target.files[0];if(!f)return;
+      try{
+        const img=await shrinkArt(f);
+        S.art=[{id:'main',img,at:Date.now()}];commit();$('#dlg').close();toast('行程圖已放進手冊');
+      }catch(e){toast('讀不到這張圖片，請換一張（建議 JPG 或 PNG）')}
+    };
+  });
+}
+function artView(){
+  const a=artOf();if(!a)return;
+  const bin=atob(a.img.split(',')[1]),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+  const file=new File([u],'trip-art.jpg',{type:'image/jpeg'});
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  panel('AI 手繪行程圖',`<p class="muted" style="margin:0;font-size:13px">點圖片放大或縮小；手機長按可以存到相簿。</p><div class="artzoom" id="art_zoom"><img alt="AI 手繪行程圖" src="${a.img}"></div><div class="row" style="margin-top:8px">${canShare?'<button type="button" class="btn pri grow" id="art_share">分享</button>':''}<a class="btn grow" href="${a.img}" download="trip-art.jpg" style="text-decoration:none;display:flex;align-items:center;justify-content:center">下載</a><button type="button" class="btn danger" id="art_del">移除</button></div>`,()=>{
+    $('#art_zoom').onclick=()=>$('#art_zoom').classList.toggle('big');
+    if($('#art_share'))$('#art_share').onclick=()=>navigator.share({files:[file]}).catch(()=>{});
+    $('#art_del').onclick=()=>ask('移除這張行程圖？所有旅伴都會看不到。','移除').then(ok=>{if(ok){S.art=[];commit();$('#dlg').close()}});
+  });
+}
+function artBox(){
+  const a=artOf();
+  return `<div class="artbox"><b>🎨 AI 手繪行程圖</b>${a
+    ?`<img class="art" data-act="art-view" alt="AI 手繪行程圖，點一下放大" src="${a.img}"><div class="muted" style="font-size:11.5px;margin-top:4px">這張是固定的圖片，改行程不會跟著變。</div>`
+    :'<div class="muted" style="font-size:12.5px">用 Gemini 畫一張插畫版行程圖，再放回這裡給旅伴看。</div>'}<div class="row" style="margin-top:8px;gap:8px"><button type="button" class="btn sm grow" data-act="art-prompt">📋 複製生圖指令</button><button type="button" class="btn sm grow" data-act="art-upload">⬆ ${a?'換一張':'上傳行程圖'}</button></div></div>`;
+}
 const isToday=d=>{const x=dayDate(d),n=new Date();return x.getFullYear()===n.getFullYear()&&x.getMonth()===n.getMonth()&&x.getDate()===n.getDate()};
 /* 回傳小人物目前位置：at=第幾站；leg>0 代表正走向下一站的進度 */
 function mapSpot(){
@@ -2025,7 +2110,7 @@ function mapCard(li){
   h+=`<button type="button" class="btn sm" data-act="map-toggle">${MAP_OPEN?'收合':'展開'}</button></div>`;
   if(!MAP_OPEN)return h+'</div>';
   const st=stampCount(),stamp=st.all?`💮 集章 ${st.got}/${st.all}${st.got===st.all?'　全部收集完成 🎉':''}`:'';
-  if(MAP_ALL)return h+`<div class="row" style="margin-top:6px;gap:8px"><span class="mapnow grow" style="margin:0">${stamp}</span><button type="button" class="btn sm" data-act="map-save">🖼 存成圖片</button></div>${posterSvg()}<div class="muted" style="font-size:11.5px;margin-top:4px">依行程自動排版。點城市方框可以看那一天的地圖。</div></div>`;
+  if(MAP_ALL)return h+artBox()+`<div class="row" style="margin-top:6px;gap:8px"><span class="mapnow grow" style="margin:0">${stamp}</span><button type="button" class="btn sm" data-act="map-save">🖼 存成圖片</button></div>${posterSvg()}<div class="muted" style="font-size:11.5px;margin-top:4px">依行程自動排版。點城市方框可以看那一天的地圖。</div></div>`;
   MAP_AT=locateStops(MAP_STOPS);
   MAP_AREA=MAP_AT[Math.max(0,mapSpot().at)].area;
   const w=wxOf(ui.day),wet=w&&w.src==='預報'&&w.pop>=50;
@@ -2340,7 +2425,7 @@ function panel(title,body,init){
   init();
 }
 function exportJson(){
-  panel('匯出資料',`<p class="muted" style="margin:0">按「複製」後，貼到 LINE 或訊息傳給旅伴。旅伴在「匯入」貼上即可。</p><textarea class="code" id="ex" readonly>${esc(JSON.stringify(S))}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn pri grow" id="cp">複製全部</button></div>`,()=>{
+  panel('匯出資料',`<p class="muted" style="margin:0">按「複製」後，貼到 LINE 或訊息傳給旅伴。旅伴在「匯入」貼上即可。</p><textarea class="code" id="ex" readonly>${esc(JSON.stringify(S,(k,v)=>k==='art'?undefined:v))}</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn pri grow" id="cp">複製全部</button></div>`,()=>{
     $('#cp').onclick=()=>{
       const ta=$('#ex');ta.select();
       const ok=()=>toast('已複製');
@@ -2380,6 +2465,9 @@ document.addEventListener('click',ev=>{
   else if(a==='map-play')mapPlay();
   else if(a==='map-spot')spotPanel(b.dataset.spot);
   else if(a==='map-save')savePoster();
+  else if(a==='art-prompt')artPromptPanel();
+  else if(a==='art-upload')artUpload();
+  else if(a==='art-view')artView();
   else if(a==='pk-toggle'){PK_OPEN=!PK_OPEN;try{localStorage.setItem('hb-pocket',PK_OPEN?'1':'0')}catch(e){}pocketRender()}
   else if(a==='pk-new')pocketNew();
   else if(a==='pk-open')pocketOpen(b.dataset.id);
