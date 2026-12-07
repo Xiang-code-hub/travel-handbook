@@ -1062,7 +1062,7 @@ function showUndo(msg,undo){
   clearTimeout(UNDO_T);UNDO_T=setTimeout(hide,7000);
 }
 function scheduleWish(w,day,time){
-  const rec={id:uid(),day,time,place:w.text,transport:w.transport||'',note:w.note||'',mapUrl:'',status:'tbd',budget:{category:w.category||'其他',amount:w.cost||0,currency:'JPY'}};
+  const rec={id:uid(),day,time,place:w.text,transport:w.transport||'',note:w.note||'',mapUrl:w.url||'',status:'tbd',budget:{category:w.category||'其他',amount:w.cost||0,currency:'JPY'}};
   if(w.stay)rec.stay=w.stay;
   if(w.addr)rec.addr=w.addr;
   if(w.loc)rec.loc=w.loc;
@@ -1312,7 +1312,7 @@ function vWish(){
   if(!list.length)h+='<div class="empty">還沒有想去的地方<br>按右下角 ＋ 新增</div>';
   list.forEach(w=>{
     const v=voteCount(w),names=act.filter(m=>w.votes&&w.votes[m.id]).map(m=>esc(m.name)).join('、');
-    h+=`<div class="card ${inPocket(w)?'':'is-done'}"><div class="row"><b class="grow">${hl(w.text)}</b>${w.kind?`<span class="chip">${esc(w.kind)}</span>`:''}<button class="ed" data-act="edit-wish" data-id="${esc(w.id)}" aria-label="編輯">✎</button></div>${w.note?`<div class="nt">${hl(w.note)}</div>`:''}<div class="row" style="margin-top:6px;gap:8px"><button class="btn sm ${me&&w.votes&&w.votes[me.id]?'pri':''}" data-act="vote" data-id="${esc(w.id)}" ${me?'':'disabled'}>👍 想去 ${v}</button>${!inPocket(w)?`<span class="muted" style="font-size:12.5px">已加入 Day ${esc(w.addedDay||'')}</span>`:`<button class="btn sm" data-act="wish-add" data-id="${esc(w.id)}">加入行程</button>`}</div>${names?`<div class="muted" style="font-size:12px;margin-top:4px">${names}</div>`:''}</div>`;
+    h+=`<div class="card ${inPocket(w)?'':'is-done'}"><div class="row"><b class="grow">${hl(w.text)}</b>${w.kind?`<span class="chip">${esc(w.kind)}</span>`:''}<button class="ed" data-act="edit-wish" data-id="${esc(w.id)}" aria-label="編輯">✎</button></div>${w.note?`<div class="nt">${hl(w.note)}</div>`:''}${String(w.url||'').startsWith('https://')?`<div style="margin-top:4px"><a class="ailink" href="${esc(w.url)}" target="_blank" rel="noopener">📍 Google Maps</a></div>`:''}<div class="row" style="margin-top:6px;gap:8px"><button class="btn sm ${me&&w.votes&&w.votes[me.id]?'pri':''}" data-act="vote" data-id="${esc(w.id)}" ${me?'':'disabled'}>👍 想去 ${v}</button>${!inPocket(w)?`<span class="muted" style="font-size:12.5px">已加入 Day ${esc(w.addedDay||'')}</span>`:`<button class="btn sm" data-act="wish-add" data-id="${esc(w.id)}">加入行程</button>`}</div>${names?`<div class="muted" style="font-size:12px;margin-top:4px">${names}</div>`:''}</div>`;
   });
   return h;
 }
@@ -1320,7 +1320,7 @@ function wishForm(id){
   const o=id?S.wish.find(x=>x.id===id):{text:'',note:''};if(!o)return;
   sheet(id?'編輯想去的地方':'新增想去的地方',`
   <label class="f">地點或活動<input class="in" name="text" required value="${esc(o.text)}" placeholder="例：岡山後樂園"></label>
-  <label class="f">類型<select class="in" name="kind">${opt([['景點','景點'],['餐廳','餐廳'],['活動','活動']],o.kind||'景點')}</select></label>
+  <label class="f">類型<select class="in" name="kind">${opt([['景點','景點'],['餐廳','餐廳'],['活動','活動'],['住宿','住宿']],o.kind||'景點')}</select></label>
   <label class="f">備註（選填）<textarea class="in" name="note" placeholder="為什麼想去、聽誰推薦">${esc(o.note||'')}</textarea></label>`,
   fd=>{const text=fd.get('text').trim();if(!text)return false;const note=fd.get('note').trim(),kind=fd.get('kind');
     if(id){o.text=text;o.note=note;o.kind=kind}else S.wish.push({id:uid(),text,note,kind,votes:{},created:Date.now()});commit()},
