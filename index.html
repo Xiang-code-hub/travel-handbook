@@ -168,7 +168,7 @@ a.sosbig{height:52px;display:flex;align-items:center;justify-content:center;text
 @media (prefers-reduced-motion:reduce){.hop{animation:none}}
 .avprev{display:block;width:120px;height:120px;margin:12px auto}
 .mapnext{font-size:13px;margin:0 2px 2px;color:var(--shu);font-weight:700}.mapnext:empty{display:none}
-.mapsvg .spot{cursor:pointer}#buddies,.wxfx,#vehicle,#nextRing{pointer-events:none}
+.mapsvg .spot{cursor:pointer}.mapsvg .spot:focus{outline:none}.mapsvg .spot:focus-visible{outline:2px solid var(--pri)}#buddies,.wxfx,#vehicle,#nextRing{pointer-events:none}
 .pulse{animation:pulse .8s ease-in-out infinite alternate}@keyframes pulse{from{opacity:1}to{opacity:.15}}
 .drop{animation:fall 1.1s linear infinite}.flake{animation:fall 3.2s linear infinite}@keyframes fall{from{transform:translateY(-30px);opacity:0}20%{opacity:.85}to{transform:translateY(60px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pulse,.drop,.flake{animation:none}}
@@ -1411,7 +1411,7 @@ function render(){
 /* ---------- 路線圖與大頭照（依行程時間移動，不是 GPS 定位） ---------- */
 const BUDDY_COLORS=['#d9412f','#2a62a8','#2e7d4f','#b4578f','#c98a12','#6b4fa0','#1d8a8a','#8a5a36'];
 const MAP_W=340;
-let MAP_OPEN=true,MAP_PLAY=null,MAP_RAF=0,MAP_STOPS=[],MAP_AT=[],MAP_AREA='',MAP_ALL=false;
+let MAP_OPEN=true,MAP_PLAY=null,MAP_RAF=0,MAP_STOPS=[],MAP_AT=[],MAP_AREA='',MAP_ALL=false,MAP_NOTES=[];
 try{MAP_OPEN=localStorage.getItem('hb-map')!=='0'}catch(e){}
 /* 資料是大家都能寫的，只接受本機壓縮出來的 JPEG 格式 */
 const photoOf=m=>typeof m.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.photo)?m.photo:'';
@@ -1468,7 +1468,7 @@ function locateStops(li){
 }
 function stopIcon(i){
   const t=(i.place||'')+' '+(i.transport||'');
-  const f=[[/機場|空港|航班|飛機/,'✈️'],[/神社|大社|寺/,'⛩️'],[/拉麵|麵/,'🍜'],[/餐|食堂|居酒屋/,'🍽️'],[/飯店|旅館|住宿|入住/,'🏨'],[/購物|百貨|商店/,'🛍️'],[/車站|駅/,'🚉']].find(x=>x[0].test(t));
+  const f=[[/餐|食堂|居酒屋/,'🍽️'],[/飯店|旅館|住宿|入住|INN|Hotel|Cabin/i,'🏨'],[/機場|空港|航班|飛機|航廈|登機/,'✈️'],[/神社|大社|寺/,'⛩️'],[/拉麵|麵/,'🍜'],[/餐|食堂|居酒屋/,'🍽️'],[/飯店|旅館|住宿|入住/,'🏨'],[/購物|百貨|商店/,'🛍️'],[/站|駅/,'🚉']].find(x=>x[0].test(t));
   return f?f[1]:'📍';
 }
 const deco=(x,y,e,s)=>`<text x="${x}" y="${y}" font-size="${s||18}">${e}</text>`;
@@ -1519,6 +1519,48 @@ function weatherFx(M){
   }
   return h+'</g>';
 }
+/* 清單裡用的短名稱：去掉括號、「周邊」前綴與重複的地點名 */
+function shortName(i,spot){
+  let t=placeOf(i).split(/[／\/]/)[0].replace(/^.{0,6}周邊/,'').trim();
+  const parts=t.split(/\s+(?=[^\x00-\x7f])/);
+  if(parts.length>1)t=parts[0]===spot?parts.slice(1).join(''):parts[0];
+  if(leaveBy(i))return '搭機回台灣';
+  let n=0,out='';for(const c of t){n+=c.charCodeAt(0)>255?2:1;if(n>20)return out+'…';out+=c}
+  return out;
+}
+const overlap=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+/* 同一地點有 3 個以上行程時，在最近的空白處放一張小清單 */
+function placeNotes(spots,M){
+  const used=[[0,-34,130,0],[300,-34,340,0]];
+  spots.forEach(({s})=>used.push([s.x-32,s.y-24,s.x+34,s.y+36]));
+  const notes=[];
+  for(const {s,ks} of spots.values()){
+    if(ks.length<3)continue;
+    const rows=ks.map(k=>({k,i:MAP_STOPS[k],name:shortName(MAP_STOPS[k],s.name)}));
+    const w=Math.min(190,Math.max(...rows.map(r=>[...r.name].reduce((n,c)=>n+(c.charCodeAt(0)>255?11:6.5),0)))+78),ht=rows.length*18+8;
+    let best=null,score=1e12;
+    for(let y=-30;y<=M.h-38-ht;y+=6)for(let x=4;x<=MAP_W-4-w;x+=6){
+      const box=[x,y,x+w,y+ht];
+      let sc=Math.hypot(x+w/2-s.x,y+ht/2-s.y);
+      for(const u of used){sc+=overlap(box,u)*10;if(sc>=score)break}
+      if(sc<score){score=sc;best={x,y}}
+    }
+    if(!best)continue;
+    used.push([best.x,best.y,best.x+w,best.y+ht]);
+    notes.push({s,rows,x:best.x,y:best.y,w,h:ht});
+  }
+  return notes;
+}
+const noteLine=n=>`<path d="M${n.s.x} ${n.s.y}L${Math.max(n.x+8,Math.min(n.x+n.w-8,n.s.x))} ${Math.max(n.y+4,Math.min(n.y+n.h-4,n.s.y))}" stroke="#2a62a8" stroke-width="2"/>`;
+function noteBox(n){
+  return `<g class="spot" data-act="map-spot" data-spot="${esc(n.s.id)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="9" fill="#fffdf8" stroke="#2a62a8" stroke-width="1.5"/>`
+    +n.rows.map((r,j)=>{
+      const y=n.y+13+j*18,done=r.i.status==='done',m=timeToMin(r.i.time);
+      return `<circle cx="${n.x+12}" cy="${y}" r="7.5" fill="${done?'#2e7d4f':'#2a62a8'}"/><text x="${n.x+12}" y="${y+3.5}" font-size="9.5" font-weight="700" style="fill:#fff">${r.k+1}</text>`
+        +`<text x="${n.x+23}" y="${y+4}" font-size="10.5" style="text-anchor:start;fill:#c8372d">${m==null?'':hmShort(m)}</text>`
+        +`<text x="${n.x+57}" y="${y+4}" font-size="11" style="text-anchor:start">${stopIcon(r.i)} ${esc(r.name)}${done?' ✓':''}</text>`;
+    }).join('')+'</g>';
+}
 function mapSvg(area){
   const M=MAPS[area],act=S.members.filter(m=>!m.removed),me=myMember()?ME:null,gap=Math.min(36,190/Math.max(1,act.length));
   let h=`<svg class="mapsvg" viewBox="0 -34 ${MAP_W} ${M.h}" role="group" aria-label="Day ${ui.day} 路線圖">${M.bg()}`;
@@ -1528,6 +1570,8 @@ function mapSvg(area){
   }
   const spots=new Map();
   MAP_AT.forEach((s,k)=>{if(s.area!==area)return;if(!spots.has(s.id))spots.set(s.id,{s,ks:[]});spots.get(s.id).ks.push(k)});
+  MAP_NOTES=placeNotes(spots,M);
+  h+=MAP_NOTES.map(noteLine).join('');
   h+='<circle id="nextRing" class="pulse" r="23" fill="none" stroke="#f0a30a" stroke-width="4" style="display:none"/>';
   for(const {s,ks} of spots.values()){
     const done=ks.every(k=>MAP_STOPS[k].status==='done'),plan=ks.some(k=>MAP_STOPS[k].planB),no=ks.length>2?`${ks[0]+1}…${ks[ks.length-1]+1}`:ks.map(k=>k+1).join('・'),w=Math.max(16,no.length*6+8);
@@ -1536,6 +1580,7 @@ function mapSvg(area){
       +(done?`<g transform="translate(${s.x-13} ${s.y+8}) rotate(-18)"><circle r="12" fill="rgba(255,253,248,.85)" stroke="#c8372d" stroke-width="2"/><text y="4.5" font-size="13" font-weight="700" style="fill:#c8372d">済</text></g>`:'')
       +`<text class="halo" x="${s.x}" y="${s.y+30}" font-size="11.5" font-weight="700">${esc(s.name)}</text></g>`;
   }
+  h+=MAP_NOTES.map(noteBox).join('');
   h+=weatherFx(M);
   h+=`<g id="buddies" data-half="${(act.length-1)*gap/2+22}">`;
   act.forEach((m,k)=>{
@@ -1550,6 +1595,7 @@ function buddyPos(here,half){
   const seen=new Set();
   MAP_AT.forEach(s=>{if(s.area!==here.area||seen.has(s.id))return;seen.add(s.id);boxes.push(s.id===here.id?[s.x-32,s.y-17,s.x+32,s.y+34]:[s.x-32,s.y-23,s.x+32,s.y+34])});
   const cand=[[here.x,here.y-19],[here.x+22+W/2,here.y+18],[here.x-22-W/2,here.y+18],[here.x,here.y+84],[here.x+W/2,here.y-19],[here.x-W/2,here.y-19]];
+  MAP_NOTES.forEach(n=>boxes.push([n.x,n.y,n.x+n.w,n.y+n.h]));
   let best=null,score=1e9;
   cand.forEach(([cx,cy],n)=>{
     const x=Math.max(W/2+2,Math.min(MAP_W-W/2-2,cx)),y=Math.max(-34+H,Math.min(M.h-38,cy));
