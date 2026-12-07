@@ -262,8 +262,7 @@ const toCents=(amt,cur)=>Math.round((+amt||0)/(cur==='TWD'?S.trip.rate:1));
 const T=c=>'NT$'+nf(Math.round(c*S.trip.rate));
 const J=c=>'¥'+nf(c);
 const money=c=>`${J(c)}（≈${T(c)}）`;
-const CUR_SIGN={JPY:'¥',TWD:'NT$',USD:'US$',KRW:'₩',EUR:'€'};
-const orig=(a,cur)=>(CUR_SIGN[cur]||cur+' ')+nf(a);
+const orig=(a,cur)=>cur==='JPY'?'¥'+nf(a):'NT$'+nf(a);
 const catOf=c=>CATS.includes(c)?c:'其他';
 /* ---------- 口語化搜尋：同義詞、日期與時段、模糊比對 ---------- */
 const NORM=s=>String(s==null?'':s).normalize('NFKC').toLowerCase().replace(/[\s\u3000,.，。、！？!?・·\-—_()（）「」『』:：;；~～]/g,'');
@@ -370,14 +369,8 @@ const transIcon=t=>/飛|機/.test(t)?'✈️':/地鐵|電車|JR|新幹線|火車
 const mapLink=i=>/^https?:\/\//i.test(i.mapUrl||'')?i.mapUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(i.place);
 
 /* ---------- 分帳運算 ---------- */
-/* 每筆支出記下當時匯率：jpyRate＝1 日圓幾台幣，twdRate＝1 單位原幣幾台幣。
-   沒有記錄的舊支出用 legacyRate（第一次改匯率前保存的值），之後改匯率不會動到舊帳 */
-const jpyRateOf=e=>+e.jpyRate||S.trip.legacyRate||S.trip.rate;
-const twdRateOf=e=>e.currency==='TWD'?1:e.currency==='JPY'?jpyRateOf(e):+e.twdRate||0;
-const expYen=e=>e.currency==='JPY'?Math.round(+e.amount||0):Math.round((+e.amount||0)*twdRateOf(e)/jpyRateOf(e));
-const expTwd=e=>Math.round((+e.amount||0)*twdRateOf(e));
 function split(e){
-  const total=expYen(e);
+  const total=toCents(e.amount,e.currency);
   if(e.personal)return mem(e.payerId)?{[e.payerId]:total}:{};
   const ids=Object.keys(e.shares||{}).filter(id=>mem(id));
   if(!ids.length)return {};
@@ -393,7 +386,7 @@ function balances(){
   const net={};S.members.forEach(m=>net[m.id]=0);
   S.expenses.forEach(e=>{
     const sh=split(e);if(!Object.keys(sh).length)return;
-    if(e.payerId in net)net[e.payerId]+=expYen(e);
+    if(e.payerId in net)net[e.payerId]+=toCents(e.amount,e.currency);
     for(const id in sh)if(id in net)net[id]-=sh[id];
   });return net;
 }
@@ -428,13 +421,13 @@ function transfers(net){
 }
 function breakdown(e){
   if(e.personal)return '<div class="ln">個人花費・不分攤</div>';
-  const sh=split(e),pn=esc(mName(e.payerId)),both=v=>`${J(v)}（≈NT$${nf(Math.round(v*jpyRateOf(e)))}）`;let h='';
+  const sh=split(e),pn=esc(mName(e.payerId));let h='';
   S.members.forEach(m=>{
     if(m.removed&&!(m.id in sh))return;
     const n=esc(m.name);
     if(!(m.id in sh))h+=`<div class="ln muted">${n}　未參與，不用付</div>`;
-    else if(m.id===e.payerId)h+=`<div class="ln">${n}　自己的份 ${both(sh[m.id])}</div>`;
-    else h+=`<div class="ln"><b>${n}</b> 付給 <b>${pn}</b>　${both(sh[m.id])}</div>`;
+    else if(m.id===e.payerId)h+=`<div class="ln">${n}　自己的份 ${money(sh[m.id])}</div>`;
+    else h+=`<div class="ln"><b>${n}</b> 付給 <b>${pn}</b>　${money(sh[m.id])}</div>`;
   });return h;
 }
 
@@ -1249,7 +1242,7 @@ function toggleCk(id,val){
   const me=myMember();if(!me)return;
   const c=S.checklist.find(x=>x.id===id);if(!c)return;
   c.by=c.by||{};c.by[me.id]=val;
-  if(D.mode==='db'){D.base.set('meta/ck_'+id,sj(c));fbWrite(()=>D.db.doc(fbPath('meta/ck_'+id)).update({['by.'+me.id]:val}),'打勾：'+c.text)}else save();
+  if(D.mode==='db'){D.base.set('meta/ck_'+id,sj(c));fbWrite(D.db.doc(fbPath('meta/ck_'+id)).update({['by.'+me.id]:val}))}else save();
   render();
 }
 const voteCount=w=>Object.values(w.votes||{}).filter(Boolean).length;
@@ -1259,7 +1252,7 @@ function toggleVote(id){
   const me=myMember();if(!me)return;
   const w=S.wish.find(x=>x.id===id);if(!w)return;
   w.votes=w.votes||{};const val=!w.votes[me.id];w.votes[me.id]=val;
-  if(D.mode==='db'){D.base.set('meta/wish_'+id,sj(w));fbWrite(()=>D.db.doc(fbPath('meta/wish_'+id)).update({['votes.'+me.id]:val}),'投票：'+w.text)}else save();
+  if(D.mode==='db'){D.base.set('meta/wish_'+id,sj(w));fbWrite(D.db.doc(fbPath('meta/wish_'+id)).update({['votes.'+me.id]:val}))}else save();
   render();
 }
 function vWish(){
@@ -1391,22 +1384,14 @@ function tripBanner0(){
 const WX_KEY='hb-wx-v1';let WX={};try{WX=JSON.parse(localStorage.getItem(WX_KEY)||'{}')}catch(e){}
 const wxIcon=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':c<=86?'🌨️':'⛈️';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const wxKey=()=>{const n=dayCount();return 'v2:'+ymd(dayDate(1))+'~'+ymd(dayDate(n))+'@'+todayStr()};
-const WX_AREAS={okayama:['岡山',34.67,133.92],osaka:['大阪',34.69,135.50]};
-/* 看當天行程大多在哪一區；沒有可判斷的地點就沿用前一天 */
-function dayArea(d){
-  const spots=S.itinerary.filter(i=>i.day===d&&i.status!=='skip').sort(byTime).map(matchSpot).filter(Boolean);
-  if(!spots.length)return d>1?dayArea(d-1):'okayama';
-  const osaka=spots.filter(s=>s.area==='osaka').length;
-  return osaka*2===spots.length?spots[spots.length-1].area:osaka*2>spots.length?'osaka':'okayama';
-}
-const wxOf=d=>{const c=WX[wxKey()];return c&&c.d?c.d[dayArea(d)+'|'+ymd(dayDate(d))]:null};
+const wxKey=()=>{const n=dayCount();return ymd(dayDate(1))+'~'+ymd(dayDate(n))+'@'+todayStr()};
+const wxOf=d=>{const c=WX[wxKey()];return c&&c.d?c.d[ymd(dayDate(d))]:null};
 const wxMini=d=>{const w=wxOf(d);return w?' '+wxIcon(w.code):''};
 function wxLine(d){
   const w=wxOf(d);if(!w)return '';
   const t=`${Math.round(w.hi)}° / ${Math.round(w.lo)}°`;
   const extra=w.src==='預報'?`降雨機率 ${w.pop==null?'—':w.pop+'%'}`:`去年同期${w.rain>0.5?'，當天有降雨':''}（僅供參考）`;
-  return `<div class="wx">${wxIcon(w.code)} ${WX_AREAS[dayArea(d)][0]} <b>${t}</b>　<span class="muted">${extra}</span></div>`;
+  return `<div class="wx">${wxIcon(w.code)} <b>${t}</b>　<span class="muted">${extra}</span></div>`;
 }
 let wxBusy=false;
 async function ensureWeather(){
@@ -1415,24 +1400,22 @@ async function ensureWeather(){
   if(c&&Date.now()-c.t<6*36e5)return;
   wxBusy=true;
   const n=dayCount(),days=[];for(let i=1;i<=n;i++)days.push(ymd(dayDate(i)));
-  const out={};let ok=false;
+  const lat=34.67,lon=133.92,out={};let ok=false;
   try{
-    for(const [area,[,lat,lon]] of Object.entries(WX_AREAS)){
     const today=pd(todayStr()),limit=new Date(today.getTime()+15*864e5);
     const inFc=d=>pd(d)>=today&&pd(d)<=limit;
     const fc=days.filter(inFc),hist=days.filter(d=>!inFc(d));
     if(fc.length){
       const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&start_date=${fc[0]}&end_date=${fc[fc.length-1]}`);
-      if(r.ok){const j=await r.json();j.daily.time.forEach((d,i)=>{out[area+'|'+d]={code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],pop:j.daily.precipitation_probability_max[i],src:'預報'}});ok=true}
+      if(r.ok){const j=await r.json();j.daily.time.forEach((d,i)=>{out[d]={code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],pop:j.daily.precipitation_probability_max[i],src:'預報'}});ok=true}
     }
     if(hist.length){
       const ly=d=>{const x=pd(d);x.setFullYear(x.getFullYear()-1);return ymd(x)};
       const r=await fetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto&start_date=${ly(hist[0])}&end_date=${ly(hist[hist.length-1])}`);
-      if(r.ok){const j=await r.json(),map={};j.daily.time.forEach((d,i)=>{map[d]={code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],rain:j.daily.precipitation_sum[i]}});hist.forEach(d=>{const m=map[ly(d)];if(m&&m.hi!=null)out[area+'|'+d]={...m,src:'去年同期'}});ok=true}
-    }
+      if(r.ok){const j=await r.json(),map={};j.daily.time.forEach((d,i)=>{map[d]={code:j.daily.weather_code[i],hi:j.daily.temperature_2m_max[i],lo:j.daily.temperature_2m_min[i],rain:j.daily.precipitation_sum[i]}});hist.forEach(d=>{const m=map[ly(d)];if(m&&m.hi!=null)out[d]={...m,src:'去年同期'}});ok=true}
     }
   }catch(e){}
-  WX={};WX[key]={t:ok?Date.now():Date.now()-6*36e5+3e5,d:out};
+  WX[key]={t:ok?Date.now():Date.now()-6*36e5+3e5,d:out};
   try{localStorage.setItem(WX_KEY,JSON.stringify(WX))}catch(e){}
   wxBusy=false;
   if(ui.tab==='itin')render();
@@ -1456,7 +1439,7 @@ function sosPanel(){
 let CALC={};
 function calcPanel(){
   const est=S.itinerary.reduce((s,i)=>s+(i.budget&&catOf(i.budget.category)==='購物'?toCents(i.budget.amount,i.budget.currency):0),0);
-  const act=S.expenses.reduce((s,e)=>s+(catOf(e.category)==='購物'?expYen(e):0),0);
+  const act=S.expenses.reduce((s,e)=>s+(catOf(e.category)==='購物'?toCents(e.amount,e.currency):0),0);
   panel('🧮 購物算盤',`
    <label class="f">標價（日圓）<input class="in" id="cx_price" type="number" inputmode="decimal" min="0" placeholder="例：5980"></label>
    <div class="row"><label class="f grow">標價是<select class="in" id="cx_inc"><option value="1">含稅價</option><option value="0">未稅價</option></select></label><label class="f grow">稅率 %<input class="in" id="cx_rate" type="number" step="any" min="0" value="10"></label></div>
@@ -1613,24 +1596,10 @@ async function smartAsk(){
 const FB_CONFIG={apiKey:"AIzaSyAJ54IoADTIGDcdPdQ9CmYE1o_ot2Chl1U",authDomain:"travel-handbook-5a9eb.firebaseapp.com",projectId:"travel-handbook-5a9eb",storageBucket:"travel-handbook-5a9eb.firebasestorage.app",messagingSenderId:"138808503102",appId:"1:138808503102:web:2456b1f665ab2eef2dda6f"};
 const FB_TRIP='D6v4TDL1n0DI94sFdUMjl-GA';
 let UID=null;
-const D={mode:'loading',db:null,base:new Map(),remote:{trip:null,itin:new Map(),exp:new Map(),pers:new Map(),ck:new Map(),info:new Map(),wish:new Map(),art:new Map()},got:{trip:false,itin:false,exp:false,pers:false},pending:0,failed:[],empty:false};
+const D={mode:'loading',db:null,base:new Map(),remote:{trip:null,itin:new Map(),exp:new Map(),pers:new Map(),ck:new Map(),info:new Map(),wish:new Map(),art:new Map()},got:{trip:false,itin:false,exp:false,pers:false},pending:0,empty:false};
 const sj=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,key)=>(o[key]=x[key],o),{}):x);
 const clone=o=>JSON.parse(JSON.stringify(o));
-function syncText(){
-  if(D.mode!=='db')return '僅存本機（未連線）';
-  if(D.failed.length)return `⚠ 同步失敗 ${D.failed.length} 筆`;
-  const off=navigator.onLine===false;
-  if(D.pending)return off?'📴 尚未同步（連網後自動上傳）':'☁ 同步中…';
-  return off?'📴 離線中':'☁ 已同步';
-}
-function syncPanel(){
-  panel('同步失敗',`<p class="muted" style="margin:0;font-size:13px">這些變更沒有存到雲端：</p>${D.failed.map(x=>`<div class="card" style="font-size:13px">${esc(x.label)}<div class="muted">${esc(x.msg)}</div></div>`).join('')}<div class="row" style="margin-top:8px;gap:8px"><button type="button" class="btn pri grow" id="sy_retry">重試</button><button type="button" class="btn grow" id="sy_drop">放棄這些變更</button></div>`,()=>{
-    $('#sy_retry').onclick=()=>{const list=D.failed;D.failed=[];list.forEach(x=>fbWrite(x.run,x.label));$('#dlg').close();render()};
-    $('#sy_drop').onclick=()=>{D.failed=[];$('#dlg').close();render()};
-  });
-}
-addEventListener('online',()=>{if(S)render()});
-addEventListener('offline',()=>{if(S)render()});
+function syncText(){return D.mode==='db'?(D.pending?'☁ 同步中…':'☁ 已同步'):'僅存本機（未連線）'}
 function loadingHtml(){
   if(D.timedOut)return '<div class="empty">連線雲端逾時<br><span class="muted" style="font-size:13px">可能是目前的網路擋住了 Google 服務（公司網路或 App 內建瀏覽器常見）。<br>請改用手機行動網路，或用 Chrome／Safari 直接開啟。</span><br><br><button class="btn pri" data-act="reload">重新整理</button> <button class="btn" data-act="localmode">先用本機模式</button></div>';
   return '<div class="empty">載入中…<br><span class="muted" style="font-size:13px">首次連線可能需要 10–20 秒</span></div>';
@@ -1661,7 +1630,7 @@ async function migrateLocal(){
 const canEditExp=e=>D.mode!=='db'||!e.ownerUid||e.ownerUid===UID;
 function docsOf(s){
   const m=new Map();
-  m.set('meta/main',sj({title:s.trip.title,startDate:s.trip.startDate,endDate:s.trip.endDate,rate:s.trip.rate,rateAt:s.trip.rateAt||'',budgetTotal:s.trip.budgetTotal||0,legacyRate:s.trip.legacyRate||0,members:s.members}));
+  m.set('meta/main',sj({title:s.trip.title,startDate:s.trip.startDate,endDate:s.trip.endDate,rate:s.trip.rate,rateAt:s.trip.rateAt||'',budgetTotal:s.trip.budgetTotal||0,members:s.members}));
   s.itinerary.forEach(i=>m.set('itinerary/'+i.id,sj(i)));
   s.expenses.forEach(e=>m.set((e.personal?'personal/':'expenses/')+e.id,sj(e)));
   (s.checklist||[]).forEach(c=>m.set('meta/ck_'+c.id,sj(c)));
@@ -1679,41 +1648,22 @@ function applyRemote(){
   if(!t){S=null;D.empty=true}
   else{
     D.empty=false;
-    S={version:1,trip:{title:t.title,startDate:t.startDate,endDate:t.endDate,rate:t.rate,rateAt:t.rateAt||'',budgetTotal:t.budgetTotal||0,legacyRate:t.legacyRate||0},members:t.members||[],itinerary:[...D.remote.itin.values()],expenses:[...D.remote.exp.values(),...[...D.remote.pers.values()].filter(x=>x.kind!=='ck')],checklist:[...D.remote.ck.values()],info:[...D.remote.info.values()],mine:[...D.remote.pers.values()].filter(x=>x.kind==='ck'),wish:[...D.remote.wish.values()],art:[...D.remote.art.values()]};
+    S={version:1,trip:{title:t.title,startDate:t.startDate,endDate:t.endDate,rate:t.rate,rateAt:t.rateAt||'',budgetTotal:t.budgetTotal||0},members:t.members||[],itinerary:[...D.remote.itin.values()],expenses:[...D.remote.exp.values(),...[...D.remote.pers.values()].filter(x=>x.kind!=='ck')],checklist:[...D.remote.ck.values()],info:[...D.remote.info.values()],mine:[...D.remote.pers.values()].filter(x=>x.kind==='ck'),wish:[...D.remote.wish.values()],art:[...D.remote.art.values()]};
     S.expenses.forEach(e=>{e.shares=e.shares||{}});
   }
   D.base=S?docsOf(S):new Map();
   render();
 }
-function fbWrite(run,label){
+function fbWrite(p){
   D.pending++;
-  let p;try{p=run()}catch(e){p=Promise.reject(e)}
-  p.catch(e=>{
-    const code=(e&&e.code)||String(e);
-    if(code==='not-found'){toast('這筆資料已被其他人刪除，沒有儲存');return}
-    D.failed.push({run,label,msg:code});toast('儲存失敗：'+code);
-  }).then(()=>{D.pending--;if(S)render()});
-}
-const docLabel=(k,v)=>{const o=v?JSON.parse(v):{};return (v?'儲存：':'刪除：')+(o.place||o.title||o.text||k)};
-/* 已存在的資料只更新有改到的欄位，兩個人改同一筆的不同欄位不會互相蓋掉 */
-function docOp(k,v,old){
-  const ref=D.db.doc(fbPath(k)),now=JSON.parse(v);
-  if(old===undefined)return ()=>ref.set(now);
-  const was=JSON.parse(old),patch={};
-  new Set([...Object.keys(was),...Object.keys(now)]).forEach(f=>{
-    if(sj(was[f])!==sj(now[f]))patch[f]=f in now?now[f]:firebase.firestore.FieldValue.delete();
-  });
-  return Object.keys(patch).length?()=>ref.update(patch):null;
+  p.catch(e=>toast('儲存失敗：'+((e&&e.code)||e))).then(()=>{D.pending--;if(S)render()});
 }
 function persist(){
   if(D.mode==='local'){save();return}
   if(D.mode!=='db'||!S)return;
   const next=docsOf(S);
-  for(const [k,v] of next){
-    if(D.base.get(k)===v)continue;
-    const op=docOp(k,v,D.base.get(k));if(op)fbWrite(op,docLabel(k,v));
-  }
-  for(const k of D.base.keys())if(!next.has(k))fbWrite(()=>D.db.doc(fbPath(k)).delete(),docLabel(k));
+  for(const [k,v] of next)if(D.base.get(k)!==v)fbWrite(D.db.doc(fbPath(k)).set(JSON.parse(v)));
+  for(const k of D.base.keys())if(!next.has(k))fbWrite(D.db.doc(fbPath(k)).delete());
   D.base=next;
 }
 async function initData(){
@@ -1727,8 +1677,6 @@ async function initData(){
     try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
     const cred=await Promise.race([firebase.auth().signInAnonymously(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),15000))]);
     UID=cred.user.uid;D.db=fs;D.mode='db';
-    /* 上次離線時還沒上傳的變更 */
-    if(fs.waitForPendingWrites){D.pending++;fs.waitForPendingWrites().catch(()=>{}).then(()=>{D.pending--;if(S)render()})}
   }catch(e){
     D.mode='local';S=load();render();toast('無法連線到雲端，暫時使用本機模式');return;
   }
@@ -1754,7 +1702,6 @@ function render(){
   if(!ME_ASKED&&S.members.length>1&&(!(myMember())||/^[A-Z]$/.test(mem(ME).name))){ME_ASKED=true;setTimeout(meForm,300)}
   const n=dayCount();
   $('#sub').textContent=`${md(1)} – ${md(n)} ・ ${S.members.filter(m=>!m.removed).map(m=>m.name).join('、')} ・ 1日圓＝${S.trip.rate}台幣 ・ ${myMember()?'你是 '+mem(ME).name+' ・ ':''}${syncText()}`;
-  if(D.failed.length)$('#sub').insertAdjacentHTML('beforeend',' <button type="button" class="btn sm" data-act="sync-fail">查看</button>');
   $('#sbox').classList.toggle('has',!!Q);
   const cnt={itin:0,split:0,budget:0,check:0,info:0};
   if(Q){cnt.itin=S.itinerary.filter(itinHit).length;cnt.split=S.expenses.filter(expHit).length;cnt.budget=S.itinerary.filter(i=>i.budget&&i.budget.amount>0&&itinHit(i)).length;cnt.check=(S.checklist||[]).filter(c=>hit([c.text,c.group])).length+(S.wish||[]).filter(w=>hit([w.text,w.note])).length+(S.mine||[]).filter(c=>hit([c.text])).length;cnt.info=(S.info||[]).filter(c=>hit([c.title,c.type,c.addr,c.ref,c.note,c.when,c.phone])).length}
@@ -2381,11 +2328,10 @@ function vSplit(){
   const list=S.expenses.filter(expHit).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   h+=`<div class="h2"><span>支出明細（${list.length}）</span></div>`;
   h+=list.length?list.map(e=>{
-    const tot=expYen(e),fx=e.currency==='JPY'?`（≈NT$${nf(expTwd(e))}）`:e.currency==='TWD'?`（≈${J(tot)}）`:`（≈NT$${nf(expTwd(e))}・${J(tot)}）`;
+    const tot=toCents(e.amount,e.currency);
     return `<div class="card ex"><h4><span>${hl(e.title)}</span>${canEditExp(e)?`<button class="ed" data-act="edit-exp" data-id="${e.id}" aria-label="編輯">✎</button>`:''}</h4>
     <div class="muted" style="font-size:13px">${hl(e.date||'')} ・ ${hl(catOf(e.category))}${e.personal?' ・ 個人':''}${itOf(e.itineraryId)?' ・ 📍 Day '+itOf(e.itineraryId).day+' '+hl(itOf(e.itineraryId).place):''}</div>
-    <div class="paid"><b>${hl(mName(e.payerId))}</b> ${e.personal?'自付':'先付'} <b>${orig(e.amount,e.currency)}</b>${fx}</div>
-    <div class="muted" style="font-size:11.5px">匯率 1 ${esc(e.currency==='TWD'?'JPY':e.currency)} ＝ NT$${+(e.currency==='TWD'?jpyRateOf(e):twdRateOf(e)).toFixed(6)}</div>
+    <div class="paid"><b>${hl(mName(e.payerId))}</b> ${e.personal?'自付':'先付'} <b>${orig(e.amount,e.currency)}</b>${e.currency==='JPY'?`（≈${T(tot)}）`:`（≈${J(tot)}）`}</div>
     ${breakdown(e)}${e.note?`<div class="nt">${hl(e.note)}</div>`:''}</div>`;
   }).join(''):`<div class="empty">${Q?`找不到符合「${esc(Q)}」的支出`:'還沒有支出<br>按右下角 ＋ 新增'}</div>`;
   return h;
@@ -2394,7 +2340,7 @@ function vSplit(){
 function vBudget(){
   const est={},act={};CATS.forEach(c=>{est[c]=0;act[c]=0});
   S.itinerary.forEach(i=>{if(i.budget&&i.budget.amount>0)est[catOf(i.budget.category)]+=toCents(i.budget.amount,i.budget.currency)});
-  S.expenses.forEach(e=>act[catOf(e.category)]+=expYen(e));
+  S.expenses.forEach(e=>act[catOf(e.category)]+=toCents(e.amount,e.currency));
   const te=CATS.reduce((s,c)=>s+est[c],0),ta=CATS.reduce((s,c)=>s+act[c],0);
   const diff=(e,a)=>{const d=e-a;return `<span class="${d<0?'red':'grn'}">${d<0?'超支 ':'剩 '}${J(Math.abs(d))}</span>`};
   const bt=S.trip.budgetTotal||0,unit=J(0).slice(0,-1);
@@ -2408,7 +2354,7 @@ function vBudget(){
 
   const n=S.members.filter(m=>!m.removed).length||1,net={},cons={},paid={};
   S.members.forEach(m=>{cons[m.id]=0;paid[m.id]=0});
-  S.expenses.forEach(e=>{const sh=split(e);for(const id in sh)if(id in cons)cons[id]+=sh[id];if(e.payerId in paid)paid[e.payerId]+=expYen(e)});
+  S.expenses.forEach(e=>{const sh=split(e);for(const id in sh)if(id in cons)cons[id]+=sh[id];if(e.payerId in paid)paid[e.payerId]+=toCents(e.amount,e.currency)});
   h+=`<div class="h2"><span>每人</span><span>預估總額 ÷ ${n} 人</span></div><div class="card"><table class="tbl"><tr><th>成員</th><th>預估</th><th>實際分攤</th><th>差額</th></tr>`;
   const pe=Math.round(te/n);
   S.members.filter(m=>!m.removed||cons[m.id]).forEach(m=>h+=`<tr><td>${esc(m.name)}</td><td>${J(pe)}</td><td>${J(cons[m.id])}</td><td>${diff(pe,cons[m.id])}</td></tr>`);
@@ -2496,10 +2442,7 @@ function expenseForm(id,preset){
   <label class="f">品名<input class="in" name="title" required value="${esc(e.title)}" placeholder="例：晚餐拉麵"></label>
   <div class="row"><label class="f grow">日期<input class="in" type="date" name="date" value="${esc(e.date)}"></label><label class="f grow">類別<select class="in" name="category">${opt(CATS.map(c=>[c,c]),catOf(e.category))}</select></label></div>
   <label class="f">誰先付<select class="in" name="payer">${opt(S.members.filter(m=>!m.removed||m.id===e.payerId).map(m=>[m.id,m.name]),e.payerId)}</select></label>
-  <div class="row"><label class="f grow">金額<input class="in" type="number" step="any" min="0" required name="amount" value="${e.amount}"></label><label class="f" style="width:104px">幣別<select class="in" name="currency">${opt(curOptions(e.currency),e.currency)}</select></label></div>
-  <label class="f" id="curCodeBox" hidden>幣別代碼（3 個英文字母）<input class="in" name="curcode" maxlength="3" placeholder="例：THB、HKD" autocapitalize="characters"></label>
-  <div class="row" style="align-items:flex-end;gap:8px"><label class="f grow"><span id="xl"></span><input class="in" type="number" step="any" min="0" name="xrate" inputmode="decimal"></label><button type="button" class="btn sm" id="xfetch">抓匯率</button></div>
-  <div class="muted" style="font-size:12px" id="xinfo">匯率會記在這筆支出上，之後改旅程匯率不影響它。</div>
+  <div class="row"><label class="f grow">金額<input class="in" type="number" step="any" min="0" required name="amount" value="${e.amount}"></label><label class="f" style="width:96px">幣別<select class="in" name="currency">${opt([['JPY','日幣'],['TWD','台幣']],e.currency)}</select></label></div>
   <label class="f">對應行程（選填）<select class="in" name="itin">${opt([['','不指定']].concat(S.itinerary.slice().sort((a,b)=>a.day-b.day||byTime(a,b)).map(i=>[i.id,`Day ${i.day} ${i.time||''} ${i.place}`.slice(0,40)])),e.itineraryId||'')}</select></label>
   <label class="chk2"><input type="checkbox" name="personal" ${e.personal?'checked':''}>這是個人花費（只算付款人自己，不分攤，例如各自買的機票）</label>
   <label class="f nper">分攤方式</label>
@@ -2515,7 +2458,6 @@ function expenseForm(id,preset){
     commit();},
   id?()=>{const cur=S.expenses.find(x=>x.id===id);if(cur&&!canEditExp(cur)){toast('只能刪除自己新增的支出');return}S.expenses=S.expenses.filter(x=>x.id!==id);commit()}:null,
   f=>{
-    initRate(f,id?e:null);
     const upd=()=>{
       f.dataset.mode=$('input[name=mode]:checked',f).value;
       f.dataset.personal=$('input[name=personal]',f).checked?'true':'false';
@@ -2526,7 +2468,8 @@ function expenseForm(id,preset){
       if(!r.amount)h='<div class="ln muted">輸入金額後會顯示誰要付給誰</div>';
       else if(!Object.keys(r.shares).length)h='<div class="ln red">請至少選一位參與者</div>';
       else{
-        h=twdRateOf(r)>0?`<div class="ln"><b>${esc(mName(r.payerId))}</b> 先付 ${orig(r.amount,r.currency)}（≈${r.currency==='TWD'?J(expYen(r)):'NT$'+nf(expTwd(r))}）</div>`+breakdown(r):'<div class="ln red">請填入匯率</div>';
+        const tot=toCents(r.amount,r.currency);
+        h=`<div class="ln"><b>${esc(mName(r.payerId))}</b> 先付 ${orig(r.amount,r.currency)}（≈${r.currency==='JPY'?T(tot):J(tot)}）</div>`+breakdown(r);
         if(mode==='amount'&&!r.personal){const s=Object.values(r.shares).reduce((a,b)=>a+b,0);h+=`<div class="ln ${Math.abs(s-r.amount)>tolOf(r.currency)?'red':'grn'}">已分配 ${nf(s)} / ${nf(r.amount)}</div>`}
       }
       $('#pv').innerHTML=h;
@@ -2534,52 +2477,17 @@ function expenseForm(id,preset){
     f.addEventListener('input',upd);f.addEventListener('change',upd);upd();
   });
 }
-const tolOf=c=>c==='JPY'||c==='KRW'?0.5:0.01;
-const CUR_LIST=[['JPY','日幣'],['TWD','台幣'],['USD','美金'],['KRW','韓元'],['EUR','歐元']];
-const curOptions=cur=>CUR_LIST.concat(cur&&!CUR_LIST.some(c=>c[0]===cur)?[[cur,cur]]:[],[['OTHER','其他…']]);
-const formCur=fd=>fd.get('currency')==='OTHER'?String(fd.get('curcode')||'').trim().toUpperCase():fd.get('currency');
-async function fetchTwdRate(cur){
-  const r=await fetch('https://open.er-api.com/v6/latest/'+encodeURIComponent(cur));
-  const v=(await r.json()).rates.TWD;if(!(v>0))throw new Error('no rate');
-  return +(+v).toPrecision(6);
-}
-/* 匯率欄位：日幣與台幣支出填「1 日圓幾台幣」，其他幣別填「1 單位幾台幣」 */
-function initRate(f,old){
-  const sel=$('[name=currency]',f),code=$('[name=curcode]',f),x=$('[name=xrate]',f),info=$('#xinfo');
-  f.dataset.jpy=old?jpyRateOf(old):S.trip.rate;
-  const cur=()=>formCur(new FormData(f));
-  const paint=reset=>{
-    const c=cur(),base=c==='JPY'||c==='TWD';
-    $('#curCodeBox').hidden=sel.value!=='OTHER';
-    $('#xl').textContent=base?'匯率：1 日圓＝幾台幣':`匯率：1 ${c||'單位'}＝幾台幣`;
-    if(reset)x.value=base?f.dataset.jpy:(old&&old.currency===c?old.twdRate:'');
-  };
-  const get=async()=>{
-    const c=cur();if(!/^[A-Z]{3}$/.test(c)){info.textContent='請先填 3 個字母的幣別代碼';return}
-    info.textContent='查詢中…';
-    try{const v=await fetchTwdRate(c==='TWD'?'JPY':c);if(cur()!==c)return;x.value=v;info.textContent='市場匯率，可改成實際換匯或刷卡匯率';f.dispatchEvent(new Event('input'))}
-    catch(e){info.textContent='查不到匯率，請手動輸入'}
-  };
-  const changed=()=>{paint(true);if(!x.value&&/^[A-Z]{3}$/.test(cur()))get()};
-  sel.addEventListener('change',changed);
-  code.addEventListener('input',changed);
-  $('#xfetch').onclick=get;
-  paint(true);
-}
+const tolOf=c=>c==='JPY'?0.5:0.01;
 function readExp(f){
   const fd=new FormData(f),shares={},mode=fd.get('mode');
-  const currency=formCur(fd),x=+fd.get('xrate')||0,base=currency==='JPY'||currency==='TWD';
-  const jpyRate=base?x:+f.dataset.jpy,twdRate=currency==='TWD'?1:x;
   S.members.forEach(m=>{if(fd.get('p_'+m.id))shares[m.id]=mode==='equal'?1:(+fd.get('w_'+m.id)||0)});
   const personal=!!fd.get('personal');
   if(personal){for(const k in shares)delete shares[k];shares[fd.get('payer')]=1}
-  return {personal,itineraryId:fd.get('itin')||'',date:fd.get('date'),title:(fd.get('title')||'').trim(),category:fd.get('category'),payerId:fd.get('payer'),amount:+fd.get('amount')||0,currency,jpyRate,twdRate,splitMode:personal?'equal':mode,shares,note:(fd.get('note')||'').trim()};
+  return {personal,itineraryId:fd.get('itin')||'',date:fd.get('date'),title:(fd.get('title')||'').trim(),category:fd.get('category'),payerId:fd.get('payer'),amount:+fd.get('amount')||0,currency:fd.get('currency'),splitMode:personal?'equal':mode,shares,note:(fd.get('note')||'').trim()};
 }
 function checkExp(r){
   if(!r.title)return '請輸入品名';
   if(!(r.amount>0))return '金額必須大於 0';
-  if(!/^[A-Z]{3}$/.test(r.currency))return '幣別代碼請填 3 個英文字母';
-  if(!(r.twdRate>0&&r.jpyRate>0))return '請填入匯率';
   if(!Object.keys(r.shares).length)return '請至少選一位參與者';
   const s=Object.values(r.shares).reduce((a,b)=>a+b,0);
   if(r.splitMode!=='equal'&&s<=0)return '請填入比例或金額';
@@ -2601,9 +2509,7 @@ function settings(){
   <label class="f">成員</label><div id="mlist">${S.members.filter(m=>!m.removed).map(mrow).join('')}${removedRows.length?'<div class="muted" style="font-size:12px;margin-top:10px">已移除（舊紀錄保留，可恢復）</div>'+removedRows.map(mrow).join(''):''}</div>
   <div class="muted" style="font-size:12px;margin-top:6px">按 ✕ 移除成員後，他不會再出現在新增選項，但已記的支出會保留。</div>
   <button type="button" class="btn sm" id="addm" style="margin-top:8px">＋ 新增成員</button>
-  <label class="f">備份與還原</label>
-  <div class="row"><button type="button" class="btn grow" id="bk_save">💾 下載備份檔</button><button type="button" class="btn grow" id="bk_load">♻ 從備份還原</button></div>
-  <label class="f">資料文字</label>
+  <label class="f">資料（傳給旅伴請用匯出／匯入）</label>
   <div class="row"><button type="button" class="btn grow" id="exp">⬇ 匯出（複製）</button>${D.mode==='db'?'':'<button type="button" class="btn grow" id="imp">⬆ 匯入（貼上）</button>'}</div>
   ${D.mode==='db'&&readLocal()?'<button type="button" class="btn" id="mig" style="width:100%;margin-top:8px">把這支手機的舊資料搬到雲端</button>':''}
   ${D.mode==='db'?'':'<button type="button" class="btn danger" id="reset" style="width:100%;margin-top:8px">清空並重設全部資料</button>'}`,
@@ -2614,7 +2520,6 @@ function settings(){
     const soft=S.members.filter(m=>!keep.has(m.id)&&!m.removed).map(m=>({id:m.id,name:m.name,removed:true}));
     const s=fd.get('s'),e=fd.get('e');
     if(e<s){toast('回程日不能早於出發日');return false}
-    if(!S.trip.legacyRate)S.trip.legacyRate=S.trip.rate;
     S.trip={...S.trip,title:fd.get('title').trim(),startDate:s,endDate:e,rate:+fd.get('rate'),rateAt:fd.get('rateAt')||''};
     const photos=new Map(S.members.map(m=>[m.id,m.photo]));
     S.members=rows.map(r=>r.removed?{id:r.id,name:r.name,removed:true}:{id:r.id,name:r.name}).concat(soft).map(m=>photos.get(m.id)?{...m,photo:photos.get(m.id)}:m);
@@ -2626,8 +2531,6 @@ function settings(){
   $('#addm').onclick=()=>{$('#mlist').insertAdjacentHTML('beforeend',mrow(null))};
   $('#mlist').onclick=ev=>{if(ev.target.matches('[data-rm]')){if($$('#mlist .mrow:not([data-removed])').length>1)ev.target.closest('.mrow').remove()}else if(ev.target.matches('[data-restore]')){const row=ev.target.closest('.mrow'),m=S.members.find(x=>x.id===row.dataset.id);if(m)row.outerHTML=mrow({id:m.id,name:m.name})}};
   $('#exp').onclick=exportJson;
-  $('#bk_save').onclick=()=>{downloadBackup();toast('備份檔已下載，裡面有你的個人花費，請自己保管')};
-  $('#bk_load').onclick=restorePanel;
   if($('#imp'))$('#imp').onclick=importPanel;
   if($('#rateFetch'))$('#rateFetch').onclick=async()=>{const info=$('#rateInfo');info.textContent='查詢中…';try{const r=await fetch('https://open.er-api.com/v6/latest/JPY');const j=await r.json();const v=j&&j.rates&&j.rates.TWD;if(!v)throw new Error('no');$('[name=rate]').value=(+v).toFixed(4);const d=new Date();const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');$('[name=rateAt]').value=ds;info.textContent='市場匯率 '+(+v).toFixed(4)+'（'+ds+'）。換錢所通常較差，可自行微調後儲存。'}catch(e){info.textContent='查詢失敗，請稍後再試或手動輸入'}};
   if($('#mig'))$('#mig').onclick=()=>{$('#dlg').close();migrateLocal()};
@@ -2674,79 +2577,6 @@ $('#file').onchange=ev=>{
   const r=new FileReader();r.onload=()=>importText(r.result);r.readAsText(f);
 };
 
-/* ---------- 備份與還原（只新增或換回，不會刪除任何資料） ---------- */
-function backupText(){return JSON.stringify({app:'travel-handbook',savedAt:new Date().toISOString(),savedBy:UID||'',...S})}
-function downloadBackup(){
-  const d=new Date(),p=n=>String(n).padStart(2,'0');
-  const url=URL.createObjectURL(new Blob([backupText()],{type:'application/json'})),a=document.createElement('a');
-  a.href=url;a.download=`travel-backup-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
-const BK_LISTS=[['itinerary','行程'],['expenses','支出'],['checklist','共同清單'],['info','資訊'],['wish','景點口袋'],['art','行程圖'],['mine','私人清單']];
-/* opt.overwrite：同一筆內容不同時換回備份版本；opt.personal：包含個人支出與私人清單 */
-function applyBackup(b,opt){
-  const r={added:0,changed:0,skipped:0};
-  BK_LISTS.forEach(([key])=>{
-    const cur=S[key]||(S[key]=[]);
-    (b[key]||[]).forEach(src=>{
-      if(!src||!src.id)return;
-      const priv=key==='mine'||(key==='expenses'&&src.personal);
-      if(priv&&!opt.personal)return;
-      const item=clone(src),k=cur.findIndex(x=>x.id===item.id);
-      if(key==='expenses')item.shares=item.shares||{};
-      if(k>=0){
-        if(!opt.overwrite||sj(cur[k])===sj(item))return;
-        if(key==='expenses'&&!canEditExp(cur[k])){r.skipped++;return}
-      }
-      /* 雲端只允許管理自己名下的支出 */
-      if(key==='expenses'&&UID)item.ownerUid=UID;
-      if(k>=0){cur[k]=item;r.changed++}else{cur.push(item);r.added++}
-    });
-  });
-  const have=new Map(S.members.map(m=>[m.id,m]));
-  (b.members||[]).forEach(m=>{
-    if(!have.has(m.id)){S.members.push(clone(m));r.added++}
-    else if(opt.overwrite&&sj(have.get(m.id))!==sj(m)){S.members[S.members.findIndex(x=>x.id===m.id)]=clone(m);r.changed++}
-  });
-  if(opt.overwrite){S.trip={...S.trip,...clone(b.trip)}}
-  ui.day=Math.min(ui.day,dayCount());
-  return r;
-}
-function restorePanel(){
-  panel('♻ 從備份還原',`<p class="muted" style="margin:0;font-size:13px">選擇備份檔，或貼上匯出的資料文字。下一步會先讓你確認，不會馬上改動。</p><input type="file" id="rs_file" accept=".json,application/json" hidden><textarea class="code" id="rs_text" placeholder="在這裡貼上資料文字"></textarea><div class="row" style="margin-top:8px;gap:8px"><button type="button" class="btn grow" id="rs_pick">選擇備份檔</button><button type="button" class="btn pri grow" id="rs_go">讀取文字</button></div>`,()=>{
-    $('#rs_pick').onclick=()=>$('#rs_file').click();
-    $('#rs_file').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>restoreCheck(rd.result);rd.readAsText(f)};
-    $('#rs_go').onclick=()=>restoreCheck($('#rs_text').value);
-  });
-}
-function restoreCheck(text){
-  let b;try{b=JSON.parse(text);if(!valid(b))throw new Error('x')}catch(e){toast('讀不到：這不是旅遊手冊的備份資料');return}
-  const mine=!!(b.savedBy&&b.savedBy===UID)||D.mode!=='db';
-  const rows=BK_LISTS.map(([key,label])=>{
-    const list=b[key]||[],ids=new Set((S[key]||[]).map(x=>x.id)),miss=list.filter(x=>!ids.has(x.id)).length;
-    return list.length?`<tr><td>${label}</td><td>${list.length}</td><td>${(S[key]||[]).length}</td><td>${miss}</td></tr>`:'';
-  }).join('');
-  panel('確認還原',`<p class="muted" style="margin:0;font-size:13px">${b.savedAt?'備份時間：'+esc(new Date(b.savedAt).toLocaleString('zh-TW')):'沒有備份時間'}</p>
-    <table class="tbl"><tr><th></th><th>備份</th><th>目前</th><th>目前缺少</th></tr>${rows}</table>
-    <label class="chk2"><input type="checkbox" id="rs_priv" ${mine?'checked':''}>包含個人支出與私人清單（備份是你自己做的才勾）</label>
-    <p class="muted" style="font-size:12px">兩種方式都<b>不會刪除</b>目前的資料，開始前會先自動下載一份目前的備份。之前刻意刪掉的項目會被補回來；別人記的支出若補回，會改由你管理。${D.mode==='db'?'<br>還原結果會同步給所有旅伴。':''}</p>
-    <button type="button" class="btn pri" id="rs_add" style="width:100%">只補回缺少的</button>
-    <button type="button" class="btn danger" id="rs_all" style="width:100%;margin-top:8px">補回缺少的，改過的也換回備份版本</button>`,()=>{
-    const run=overwrite=>{
-      const personal=$('#rs_priv').checked;
-      ask(overwrite?'改過的行程、支出、成員與旅程設定會換回備份當時的內容。確定嗎？':'把目前缺少的資料從備份補回來？','還原').then(ok=>{
-        if(!ok)return;
-        downloadBackup();
-        const r=applyBackup(b,{overwrite,personal});
-        commit();$('#dlg').close();
-        toast(`還原完成：補回 ${r.added} 筆、換回 ${r.changed} 筆${r.skipped?`、略過別人的支出 ${r.skipped} 筆`:''}`);
-      });
-    };
-    $('#rs_add').onclick=()=>run(false);
-    $('#rs_all').onclick=()=>run(true);
-  });
-}
-
 /* ---------- 事件 ---------- */
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;
@@ -2771,7 +2601,6 @@ document.addEventListener('click',ev=>{
   else if(a==='migrate')migrateLocal();
   else if(a==='localmode'){D.mode='local';S=load();render()}
   else if(a==='ai')aiPanel();
-  else if(a==='sync-fail')syncPanel();
   else if(a==='ck-seed')ckSeed();
   else if(a==='cycle-status'){const it=S.itinerary.find(x=>x.id===b.dataset.id);if(it){const ord=['','booked','done','skip','tbd'];it.status=ord[(ord.indexOf(it.status||'')+1)%ord.length];commit()}}
   else if(a==='bulk')bulkPanel();
