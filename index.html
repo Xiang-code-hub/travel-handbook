@@ -1403,8 +1403,8 @@ function render(){
 
 /* ---------- 路線圖與大頭照（依行程時間移動，不是 GPS 定位） ---------- */
 const BUDDY_COLORS=['#d9412f','#2a62a8','#2e7d4f','#b4578f','#c98a12','#6b4fa0','#1d8a8a','#8a5a36'];
-const MAP_W=340,MAP_ROW=112,MAP_TOP=70,MAP_X=[58,170,282];
-let MAP_OPEN=true,MAP_PLAY=null,MAP_RAF=0,MAP_STOPS=[];
+const MAP_W=340;
+let MAP_OPEN=true,MAP_PLAY=null,MAP_RAF=0,MAP_STOPS=[],MAP_AT=[],MAP_AREA='';
 try{MAP_OPEN=localStorage.getItem('hb-map')!=='0'}catch(e){}
 /* 資料是大家都能寫的，只接受本機壓縮出來的 JPEG 格式 */
 const photoOf=m=>typeof m.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.photo)?m.photo:'';
@@ -1415,19 +1415,110 @@ function avatarSvg(m){
         :`<text y="-17" font-size="14" font-weight="700" style="fill:#fff">${esc([...m.name][0]||'?')}</text>`)
     +`<circle cy="-22" r="15" fill="none" stroke="${color}" stroke-width="2.5"/>`;
 }
-function stopIcon(i){
-  const t=(i.place||'')+' '+(i.transport||''),c=i.budget?catOf(i.budget.category):'';
-  const r=[[/機場|空港|航班|班機|飛機|✈/,'✈️'],[/神社|大社|稻荷|寺|鳥居/,'⛩️'],[/城/,'🏯'],[/樂園|遊園|環球|USJ|影城/i,'🎡'],[/後樂園|公園|庭園|花/,'🌸'],[/水族館|海遊館/,'🐟'],[/拉麵|烏龍|麵/,'🍜'],[/壽司/,'🍣'],[/燒肉|和牛/,'🥩'],[/咖啡|甜點|喫茶/,'🍰'],[/早餐|午餐|晚餐|宵夜|餐|食堂|居酒屋|市場/,'🍽️'],[/溫泉|湯|風呂/,'♨️'],[/飯店|旅館|民宿|住宿|ホテル|hotel|check ?in|入住|退房/i,'🏨'],[/購物|百貨|商店街|唐吉|藥妝|outlet|mall/i,'🛍️'],[/車站|駅|站$/,'🚉']];
-  if(/後樂園/.test(t))return '🌸';
-  const f=r.find(x=>x[0].test(t));if(f)return f[1];
-  return c==='住宿'?'🏨':c==='餐飲'?'🍽️':c==='購物'?'🛍️':c==='門票'?'🎫':c==='交通'?'🚉':'📍';
+/* 手繪插畫地圖：[代號, 地圖, x, y, 圖示, 名稱, 緯度, 經度, 比對文字]；順序就是比對優先順序 */
+const SPOTS=[
+ ['kix','osaka',64,372,'✈️','關西機場',34.435,135.244,/(關西|関西).{0,4}(機場|空港)|関空|關空|First ?Cabin|Aeroplaza|KIX/i],
+ ['okj','okayama',188,52,'✈️','岡山機場',34.757,133.855,/岡山.{0,6}(機場|空港)/],
+ ['okjinja','okayama',232,112,'⛩️','岡山神社',34.668,133.932,/岡山神社/],
+ ['koraku','okayama',304,158,'🌸','後樂園',34.667,133.936,/後(樂|楽)園/],
+ ['okcastle','okayama',250,224,'🏯','岡山城',34.665,133.936,/岡山城/],
+ ['achi','okayama',112,200,'⛩️','阿智神社',34.597,133.772,/阿智/],
+ ['kura','okayama',58,256,'🏘️','倉敷美觀',34.595,133.771,/倉敷|美(觀|観)地/],
+ ['oksta','okayama',166,160,'🚉','岡山站',34.666,133.918,/岡山.{0,2}(站|駅|車站)|さんすて|岡山一番街|(東橫|東横).*岡山/],
+ ['shinosaka','osaka',184,42,'🚄','新大阪',34.734,135.500,/新大阪/],
+ ['umeda','osaka',150,112,'🏙️','梅田',34.702,135.496,/梅田|大阪(站|駅|車站)/],
+ ['osakajo','osaka',288,122,'🏯','大阪城',34.687,135.526,/大阪城/],
+ ['usj','osaka',44,128,'🎡','環球影城',34.666,135.432,/環球影城|環球影視|USJ/i],
+ ['kaiyu','osaka',52,198,'🐠','海遊館',34.655,135.429,/海遊館|天保山/],
+ ['shinsai','osaka',178,172,'🛍️','心齋橋',34.672,135.501,/心(齋|斎)橋/],
+ ['doton','osaka',264,200,'🦀','道頓堀',34.669,135.502,/道頓堀/],
+ ['kuromon','osaka',260,268,'🐟','黑門市場',34.665,135.507,/(黑|黒)門/],
+ ['shinsekai','osaka',184,300,'🗼','新世界',34.652,135.506,/通天閣|新世界/],
+ ['sumiyoshi','osaka',234,368,'⛩️','住吉大社',34.612,135.493,/住吉/],
+ ['namba','osaka',134,234,'🏨','難波',34.666,135.500,/難波|なんば/]
+].map(a=>({id:a[0],area:a[1],x:a[2],y:a[3],icon:a[4],name:a[5],lat:a[6],lon:a[7],re:a[8]}));
+function matchSpot(i){
+  const texts=[placeOf(i),String(i.place||'').split('→').filter(s=>!/桃園/.test(s)).reverse().join(' ')];
+  for(const t of texts){const s=SPOTS.find(x=>x.re.test(t));if(s)return s}
+  return null;
 }
-const stopXY=k=>{const row=Math.floor(k/3),col=k%3;return{x:MAP_X[row%2?2-col:col],y:MAP_TOP+row*MAP_ROW}};
-function legPath(k){
-  const a=stopXY(k),b=stopXY(k+1);
-  if(a.y===b.y)return `M${a.x} ${a.y}Q${(a.x+b.x)/2} ${a.y+(k%2?16:-16)} ${b.x} ${b.y}`;
-  const out=a.x>MAP_W/2?52:-52;
-  return `M${a.x} ${a.y}C${a.x+out} ${a.y+10} ${b.x+out} ${b.y-10} ${b.x} ${b.y}`;
+/* 名單外的地點：用查到的座標，依附近景點推算位置 */
+function geoSpot(i){
+  const g=geoOf(i);if(!g||g.miss)return null;
+  const near=SPOTS.map(s=>({s,d:Math.hypot((s.lat-g.lat)*111,(s.lon-g.lon)*91)})).sort((a,b)=>a.d-b.d);
+  if(near[0].d>12)return null;
+  const use=near.filter(n=>n.s.area===near[0].s.area).slice(0,3);
+  let x=0,y=0,w=0;use.forEach(n=>{const k=1/Math.pow(n.d+.15,2);x+=n.s.x*k;y+=n.s.y*k;w+=k});
+  return{id:'g'+i.id,area:near[0].s.area,x:x/w,y:y/w,icon:stopIcon(i),name:[...placeOf(i)].slice(0,7).join('')};
+}
+/* 「吃午餐」這類沒寫地點的行程，就待在前一站（沒有前一站則用下一站） */
+function locateStops(li){
+  const at=li.map(i=>matchSpot(i)||geoSpot(i));
+  for(let k=1;k<at.length;k++)if(!at[k])at[k]=at[k-1];
+  for(let k=at.length-2;k>=0;k--)if(!at[k])at[k]=at[k+1];
+  const fallback=SPOTS.find(s=>s.id===(ui.day<=2?'oksta':'namba'));
+  return at.map(s=>s||fallback);
+}
+function stopIcon(i){
+  const t=(i.place||'')+' '+(i.transport||'');
+  const f=[[/機場|空港|航班|飛機/,'✈️'],[/神社|大社|寺/,'⛩️'],[/拉麵|麵/,'🍜'],[/餐|食堂|居酒屋/,'🍽️'],[/飯店|旅館|住宿|入住/,'🏨'],[/購物|百貨|商店/,'🛍️'],[/車站|駅/,'🚉']].find(x=>x[0].test(t));
+  return f?f[1]:'📍';
+}
+const deco=(x,y,e,s)=>`<text x="${x}" y="${y}" font-size="${s||18}">${e}</text>`;
+const river=(d,w)=>`<path d="${d}" fill="none" stroke="#9fd3ec" stroke-width="${w}" stroke-linecap="round"/>`;
+const rail=d=>`<path d="${d}" fill="none" stroke="#9a9488" stroke-width="5"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 7"/>`;
+const sign=(x,y,t,c)=>`<text class="halo" x="${x}" y="${y}" font-size="10.5" style="fill:${c||'#7a6a45'}">${t}</text>`;
+const hill=(x,y,s)=>`<path d="M${x-26*s} ${y}Q${x} ${y-40*s} ${x+26*s} ${y}Z" fill="#b8d890"/>`;
+const ribbon=t=>`<rect x="8" y="-26" width="${t.length*14+22}" height="24" rx="12" fill="#c8372d"/><text x="${t.length*7+19}" y="-9.5" font-size="13" font-weight="700" style="fill:#fff">${t}</text>`+deco(322,-8,'🧭',17);
+const MAPS={
+ okayama:{h:422,bg:()=>'<rect x="0" y="-34" width="340" height="430" fill="#e4efc6"/>'
+  +hill(60,50,1.5)+hill(106,56,1)+hill(290,48,1.2)+hill(250,40,.8)
+  +river('M338 -34C300 40 266 90 270 150C274 196 316 188 322 220C330 262 300 300 310 346',11)
+  +river('M22 -34C44 70 8 190 26 346',9)
+  +'<path d="M0 340Q40 326 85 340T170 340T255 340T340 340V396H0Z" fill="#9fd3ec"/>'
+  +rail('M0 282C30 280 50 262 66 256C110 238 130 175 166 160C220 140 290 100 340 92')
+  +sign(170,372,'瀬戸内海','#2a6a8a')+deco(100,372,'⛵')+deco(250,376,'🐟',14)
+  +deco(128,108,'🍑',24)+deco(66,120,'🌲')+deco(88,140,'🌲',14)+deco(190,268,'🌾')+deco(150,300,'🍇',20)
+  +sign(312,82,'往大阪 →')+deco(300,104,'🚄',16)+sign(300,300,'旭川','#2a6a8a')+sign(36,84,'高梁川','#2a6a8a')
+  +ribbon('岡山・倉敷')},
+ osaka:{h:452,bg:()=>'<rect x="0" y="-34" width="340" height="464" fill="#f3ead0"/>'
+  +hill(326,60,1)+hill(318,330,1.3)
+  +'<path d="M0 148C14 150 20 170 12 192C6 220 70 232 100 268C132 306 140 372 166 430H0Z" fill="#9fd3ec"/>'
+  +river('M-6 118C60 88 120 80 200 80S300 66 346 40',12)
+  +river('M340 96C300 100 262 140 220 140S140 140 96 160S40 168 6 160',6)
+  +river('M130 205C180 214 240 214 300 220',4)
+  +rail('M184 -34V42C184 80 150 90 150 112C152 160 176 150 178 172C180 200 134 210 134 234C140 270 184 270 184 300C190 340 200 380 190 430')
+  +'<path d="M70 372Q104 356 128 322" fill="none" stroke="#c8372d" stroke-width="3" stroke-dasharray="6 3"/>'
+  +'<ellipse cx="64" cy="378" rx="46" ry="24" fill="#f3ead0" stroke="#d9cda8"/>'
+  +sign(34,306,'大阪灣','#2a6a8a')+deco(38,336,'⛵')+deco(34,262,'🐙',22)+deco(292,308,'🌸')+deco(92,92,'🍢',18)+deco(300,176,'🍜',18)+deco(86,190,'🌳',16)
+  +sign(262,66,'淀川','#2a6a8a')
+  +ribbon('大阪')}
+};
+function legPath(a,b,k){
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  if(!len)return `M${a.x} ${a.y}L${b.x} ${b.y}`;
+  const bend=Math.min(22,len*.18);
+  return `M${a.x} ${a.y}Q${(a.x+b.x)/2-dy/len*bend} ${(a.y+b.y)/2+dx/len*bend} ${b.x} ${b.y}`;
+}
+function mapSvg(area){
+  const M=MAPS[area],act=S.members.filter(m=>!m.removed),me=myMember()?ME:null,gap=Math.min(38,190/Math.max(1,act.length));
+  let h=`<svg class="mapsvg" viewBox="0 -34 ${MAP_W} ${M.h}" role="img" aria-label="Day ${ui.day} 路線圖">${M.bg()}`;
+  for(let k=0;k<MAP_AT.length-1;k++){
+    const a=MAP_AT[k],b=MAP_AT[k+1];if(a.area!==area||b.area!==area)continue;
+    h+=`<path id="leg${k}" d="${legPath(a,b,k)}" fill="none" stroke="#d9412f" stroke-width="3.5" stroke-dasharray="1 8" stroke-linecap="round"/>`;
+  }
+  const spots=new Map();
+  MAP_AT.forEach((s,k)=>{if(s.area!==area)return;if(!spots.has(s.id))spots.set(s.id,{s,ks:[]});spots.get(s.id).ks.push(k)});
+  for(const {s,ks} of spots.values()){
+    const done=ks.every(k=>MAP_STOPS[k].status==='done'),no=ks.length>2?`${ks[0]+1}…${ks[ks.length-1]+1}`:ks.map(k=>k+1).join('・'),w=Math.max(16,no.length*6+8);
+    h+=`<g><circle cx="${s.x}" cy="${s.y}" r="17" fill="#fffdf8" stroke="${done?'#2e7d4f':'#c8372d'}" stroke-width="2.5"/><text x="${s.x}" y="${s.y+6}" font-size="17">${s.icon}</text><rect x="${s.x+8}" y="${s.y-23}" width="${w}" height="15" rx="7.5" fill="#2a62a8"/><text x="${s.x+8+w/2}" y="${s.y-12}" font-size="10" font-weight="700" style="fill:#fff">${no}</text><text class="halo" x="${s.x}" y="${s.y+30}" font-size="11.5" font-weight="700">${esc(s.name)}</text></g>`;
+  }
+  h+=`<g id="buddies" data-half="${(act.length-1)*gap/2+22}">`;
+  act.forEach((m,k)=>{
+    const x=(k-(act.length-1)/2)*gap,mine=m.id===me;
+    h+=`<g transform="translate(${x.toFixed(1)} 0)${mine?' scale(1.18)':''}"><g class="bd2" style="animation-delay:-${k*0.13}s">${avatarSvg(m)}<text class="halo" y="${act.length>4&&k%2?-51:-41}" font-size="9.5" font-weight="${mine?700:400}">${esc([...m.name].slice(0,act.length>4?2:3).join(''))}</text></g></g>`;
+  });
+  return h+'</g></svg>';
 }
 const isToday=d=>{const x=dayDate(d),n=new Date();return x.getFullYear()===n.getFullYear()&&x.getMonth()===n.getMonth()&&x.getDate()===n.getDate()};
 /* 回傳小人物目前位置：at=第幾站；leg>0 代表正走向下一站的進度 */
@@ -1458,7 +1549,9 @@ function placeBuddies(){
   const g=$('#buddies');if(!g||!MAP_STOPS.length)return;
   if(MAP_PLAY&&MAP_PLAY.day!==ui.day)MAP_PLAY=null;
   const sp=(MAP_PLAY&&playSpot())||mapSpot();
-  let p=stopXY(sp.at);
+  const here=MAP_AT[sp.leg>.5?sp.at+1:sp.at];
+  if(here.area!==MAP_AREA){MAP_AREA=here.area;$('#mapBox').innerHTML=mapSvg(MAP_AREA);placeBuddies();return}
+  let p=here;
   if(sp.leg>0){const el=$('#leg'+sp.at);if(el)p=el.getPointAtLength(el.getTotalLength()*sp.leg)}
   const half=+g.dataset.half,x=Math.max(half,Math.min(MAP_W-half,p.x));
   g.setAttribute('transform',`translate(${x.toFixed(1)} ${(p.y-17).toFixed(1)})`);
@@ -1483,20 +1576,10 @@ function mapCard(li){
   }
   h+=`<button type="button" class="btn sm" data-act="map-toggle">${MAP_OPEN?'收合':'展開'}</button></div>`;
   if(!MAP_OPEN)return h+'</div>';
-  const H=MAP_TOP+Math.floor((MAP_STOPS.length-1)/3)*MAP_ROW+48;
-  h+=`<div class="mapnow" id="mapNow" aria-live="polite"></div><svg class="mapsvg" viewBox="0 0 ${MAP_W} ${H}" role="img" aria-label="Day ${ui.day} 路線圖">`;
-  for(let k=0;k<MAP_STOPS.length-1;k++)h+=`<path id="leg${k}" d="${legPath(k)}" fill="none" stroke="#b9945c" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>`;
-  MAP_STOPS.forEach((i,k)=>{
-    const p=stopXY(k),nm=[...(i.place||'')],short=nm.length>8?nm.slice(0,7).join('')+'…':nm.join('');
-    h+=`<g><circle cx="${p.x}" cy="${p.y}" r="17" fill="#fffdf8" stroke="${i.status==='done'?'#2e7d4f':'#c8372d'}" stroke-width="2.5"/><text x="${p.x}" y="${p.y+6}" font-size="17">${stopIcon(i)}</text><text class="halo" x="${p.x}" y="${p.y+29}" font-size="11" font-weight="700">${esc(short)}</text><text class="halo" x="${p.x}" y="${p.y+41}" font-size="10">${esc(timeToMin(i.time)==null?'':timeRangeText(i))}</text></g>`;
-  });
-  const act=S.members.filter(m=>!m.removed),me=myMember()?ME:null,gap=Math.min(38,190/Math.max(1,act.length));
-  h+=`<g id="buddies" data-half="${(act.length-1)*gap/2+22}">`;
-  act.forEach((m,k)=>{
-    const x=(k-(act.length-1)/2)*gap,mine=m.id===me;
-    h+=`<g transform="translate(${x.toFixed(1)} 0)${mine?' scale(1.18)':''}"><g class="bd2" style="animation-delay:-${k*0.13}s">${avatarSvg(m)}<text class="halo" y="${act.length>4&&k%2?-51:-41}" font-size="9.5" font-weight="${mine?700:400}">${esc([...m.name].slice(0,act.length>4?2:3).join(''))}</text></g></g>`;
-  });
-  return h+'</g></svg><div class="muted" style="font-size:11.5px;margin-top:4px">依行程時間移動（示意圖，不是實際位置）</div></div>';
+  MAP_AT=locateStops(MAP_STOPS);
+  MAP_AREA=MAP_AT[Math.max(0,mapSpot().at)].area;
+  h+=`<div class="mapnow" id="mapNow" aria-live="polite"></div><div id="mapBox">${mapSvg(MAP_AREA)}</div>`;
+  return h+'<div class="muted" style="font-size:11.5px;margin-top:4px">藍色數字是今天的順序。插畫地圖只表示大致方位，小人物依行程時間移動，不是定位。</div></div>';
 }
 /* 置中裁成正方形並縮小，讓照片只佔幾 KB */
 function shrinkPhoto(file){
