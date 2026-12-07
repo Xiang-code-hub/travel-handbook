@@ -245,7 +245,7 @@ body.noscroll{overflow:hidden}
 .pin{width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}.pin.hotel{background:#fff;width:30px;height:30px;font-size:15px}
 .dot{display:inline-flex;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center}
 </style>
-<meta name="robots" content="noindex"><script>try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}</script></head>
+<meta name=robots content=noindex><script>try{if(serviceWorker in navigator)navigator.serviceWorker.register(sw.js)}catch(e){}</script></head>
 <body>
 <header>
   <div class="top"><h1 id="title"></h1><button class="icon" id="sosBtn" aria-label="緊急資訊">🆘</button><button class="icon" id="meBtn" aria-label="我是誰">👤</button><button class="icon" id="gear" aria-label="設定">⚙️</button></div>
@@ -684,7 +684,45 @@ function normAi(r){
   return {itinerary:it,lodging:lo,summary:s(r&&r.summary).slice(0,300),transport:{cost:Math.max(0,Math.round(+t.cost||0)),outbound:s(t.outbound).slice(0,400),local:s(t.local).slice(0,400),tips:arr(t.tips).map(s).slice(0,5)}};
 }
 
+/* 給 AI 看的目前行程：附上系統估算的站間移動時間 */
+function aiSchedule(){
+  let out='';
+  for(let d=1;d<=dayCount();d++){
+    const list=S.itinerary.filter(i=>i.day===d&&i.status!=='skip').sort(byTime);
+    out+=`\nDay ${d}（${md(d)}）${list.length?'':'：還沒有行程'}`;
+    list.forEach((i,k)=>{
+      const est=k?legEstimate(list[k-1],i):null;
+      out+=`\n- id=${i.id}｜${i.time||'未定時間'}｜停留約 ${stayOf(i)} 分｜${i.place}${i.transport?'｜交通：'+i.transport:''}${i.note?'｜備註：'+String(i.note).replace(/\s+/g,' ').slice(0,60):''}${est&&est.state==='ok'?`｜系統估計從上一站${LEG_MODES[est.mode].label}約 ${est.min} 分`:''}`;
+    });
+  }
+  return out;
+}
+const aiWishes=()=>pocketList().filter(w=>w.kind!=='住宿');
+const AI_BASE=()=>`你是熟悉日本旅遊的台灣旅遊規劃師，全部用繁體中文。
+旅程：日本岡山與大阪，${S.trip.startDate} 至 ${S.trip.endDate}，共 ${dayCount()} 天，去程飛岡山、回程從大阪搭機。這段期間是日本年末年始（約 12/29 到 1/3），店家和景點可能休息或縮短營業。人數：${S.members.filter(m=>!m.removed).length}。`;
+function aiPocketPrompt(extra){
+  const list=aiWishes().map(w=>`\n- id=${w.id}｜${w.text}${w.kind?'｜'+w.kind:''}${voteCount(w)?'｜想去票數 '+voteCount(w):''}${w.note?'｜備註：'+String(w.note).replace(/\s+/g,' ').slice(0,100):''}`).join('');
+  return `${AI_BASE()}
+【目前行程】${aiSchedule()}
+【想排進去的口袋景點】${list}
+${extra?'其他要求：'+extra+'\n':''}
+任務：把口袋景點排進目前行程的空檔。不要更動、也不要重複列出已經排好的行程。考慮地理位置（岡山的排岡山那幾天、大阪的排大阪那幾天）、順路程度、移動時間、營業時間和年末年始休息；票數高的優先。排不進去或不適合的不要硬塞。
+請只回傳一個 JSON（放在程式碼區塊裡），格式：
+{"placements":[{"id":"口袋景點的 id","day":1,"time":"14:30","stay":停留分鐘整數,"transport":"從前一站怎麼去、大約幾分鐘","why":"為什麼排在這裡","tips":"預約、營業時間等提醒，沒有就留空"}],
+"unscheduled":[{"id":"口袋景點的 id","why":"沒有排入的原因"}],"summary":"一兩句整體說明"}`;
+}
+function aiCheckPrompt(extra){
+  return `${AI_BASE()}
+【目前行程】${aiSchedule()}
+${extra?'其他要求：'+extra+'\n':''}
+任務：逐天檢查時間安排與交通方式是否合理。注意：停留加移動時間是否超過到下一站的間隔、交通方式是否可行或有更好選擇、路線是否繞路、用餐時間、營業時間與年末年始休息、班機前後是否趕得上。「系統估計」只是用直線距離粗算，僅供參考。只列出真的有問題或值得改的地方，不確定的請寫明需要查證。
+請只回傳一個 JSON（放在程式碼區塊裡），格式：
+{"issues":[{"id":"有問題的行程 id","level":"嚴重|建議","problem":"哪裡不合理","suggestion":"建議怎麼改","time":"建議的新時間 HH:MM，不用改就留空","stay":建議停留分鐘整數，不用改填 0,"transport":"建議的交通方式，不用改就留空"}],"summary":"整體評語"}`;
+}
 function aiPrompt(){
+  const mode=$('#ai_mode')?$('#ai_mode').value:'full';
+  if(mode==='pocket')return aiPocketPrompt($('#ai_extra').value.trim());
+  if(mode==='check')return aiCheckPrompt($('#ai_extra').value.trim());
   const v=id=>$('#'+id).value.trim(),n=dayCount();
   const bt=+v('ai_total')||0;
   if(bt>0&&bt!==S.trip.budgetTotal){S.trip.budgetTotal=bt;commit()}
@@ -712,21 +750,28 @@ function copyText(txt,ta){
 function aiPanel(){
   const act=Math.max(1,S.members.filter(m=>!m.removed).length);
   panel('✨ AI 助手',`
-  <p class="muted" style="margin:0;font-size:13px">這個功能不會直接連到 AI。流程是：整理你的條件成一段提示詞，貼到 Claude（或 ChatGPT、Gemini），再把 AI 的回覆貼回這裡，就能一鍵加入行程。AI 不能上網，價格和營業時間都是估計。</p>
+  <p class="muted" style="margin:0;font-size:13px">這個功能不會直接連到 AI。流程是：整理成一段提示詞，貼到 Claude（或 ChatGPT、Gemini），再把 AI 的回覆貼回這裡，就能一鍵套用。價格和營業時間可能有誤，重要的請自己查證。</p>
+  <label class="f">要 AI 做什麼<select class="in" id="ai_mode">${opt([['pocket',`把景點口袋排進行程（${aiWishes().length} 個）`],['check','檢查目前行程的時間與交通'],['full','從頭建議行程、住宿和預算']],aiWishes().length?'pocket':'check')}</select></label>
+  <div id="ai_short"><label class="f">其他要求（選填）<textarea class="in" id="ai_extra" placeholder="例：不要排太趕、早上不想早起"></textarea></label></div>
+  <div id="ai_full" hidden>
   <label class="f">出發地<input class="in" id="ai_from" value="台北"></label>
   <label class="f">旅程總預算（日圓，全團合計，含交通住宿餐飲）<input class="in" id="ai_total" type="number" min="0" inputmode="numeric" value="${S.trip.budgetTotal||''}" placeholder="例：400000"></label>
   <div class="row"><label class="f grow">人數<input class="in" id="ai_n" type="number" min="1" value="${act}"></label><label class="f grow">每晚住宿上限（日圓，全團）<input class="in" id="ai_bud" type="number" min="0" value="${S.trip.budgetTotal?Math.round(S.trip.budgetTotal*0.35/Math.max(1,dayCount()-1)/1000)*1000:40000}"></label></div>
   <label class="f">主要交通<select class="in" id="ai_tr"><option>不限，請幫我建議</option><option>大眾運輸（新幹線／JR／地鐵）</option><option>租車自駕</option></select></label>
   <label class="f">想要的風格或必去景點（選填）<textarea class="in" id="ai_pref" placeholder="例：美食、購物、神社、不想排太緊"></textarea></label>
+  </div>
   ${AI.sample?'<button type="button" class="btn pri" id="ai_direct" style="width:100%;margin-top:12px">✨ 直接產生（使用你的 Claude 額度）</button><div class="muted" style="font-size:12px;margin-top:4px">約需 30–90 秒，產生後會出現在下方，可勾選加入行程。</div>':''}
   <button type="button" class="btn ${AI.sample?'':'pri'}" id="ai_copy" style="width:100%;margin-top:12px">① 複製提示詞並開啟 Claude</button>
   <div class="muted" style="font-size:12px;margin-top:6px">會在新分頁打開 claude.ai，到對話框貼上（Ctrl+V，手機長按貼上）後送出。想用別的 AI 也可以：<a class="ailink" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="ailink" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div>
   <textarea class="code" id="ai_prompt" readonly placeholder="按上面的按鈕後，提示詞會出現在這裡，沒複製成功可以手動全選複製" style="height:80px;margin-top:8px"></textarea>
   <label class="f">② 把 AI 的回覆貼在這裡</label>
   <textarea class="code" id="ai_reply" placeholder="整段回覆貼上即可，不用自己整理"></textarea>
-  <button type="button" class="btn pri" id="ai_parse" style="width:100%;margin-top:8px">整理成行程卡片</button>
+  <button type="button" class="btn pri" id="ai_parse" style="width:100%;margin-top:8px">整理 AI 的回覆</button>
   <div id="aiout" style="margin-top:12px"></div>`,()=>{
+    const sync=()=>{const full=$('#ai_mode').value==='full';$('#ai_full').hidden=!full;$('#ai_short').hidden=full};
+    $('#ai_mode').onchange=sync;sync();
     if($('#ai_direct'))$('#ai_direct').onclick=async()=>{
+      if($('#ai_mode').value==='pocket'&&!aiWishes().length){toast('景點口袋是空的，先放幾個想去的地方');return}
       const out=$('#aiout'),ctl=new AbortController();
       out.innerHTML='<div class="muted">AI 思考中，約需 30–90 秒…</div><button type="button" class="btn sm" id="aistop" style="margin-top:8px">停止</button>';
       $('#aistop').onclick=()=>ctl.abort();$('#ai_direct').disabled=true;
@@ -735,6 +780,7 @@ function aiPanel(){
       finally{const b=$('#ai_direct');if(b)b.disabled=false}
     };
     $('#ai_copy').onclick=()=>{
+      if($('#ai_mode').value==='pocket'&&!aiWishes().length){toast('景點口袋是空的，先放幾個想去的地方');return}
       const txt=aiPrompt();
       const ok=copyText(txt,$('#ai_prompt'));
       window.open('https://claude.ai/new','_blank');
@@ -748,7 +794,79 @@ function aiPanel(){
     };
   });
 }
+const aiTime=v=>/^([01]?\d|2[0-3]):[0-5]\d$/.test(String(v||''))?String(v).padStart(5,'0'):'';
+const aiStr=(v,n)=>String(v==null?'':v).slice(0,n);
+const aiStay=v=>Math.max(0,Math.min(720,Math.round(+v||0)));
+/* 口袋排程的回覆：勾選後排進行程，口袋裡同一筆標記為已排入 */
+function aiShowPocket(r){
+  const n=dayCount(),seen=new Set();
+  const list=(Array.isArray(r.placements)?r.placements:[]).map(p=>{
+    const w=aiWishes().find(x=>x.id===(p&&p.id));if(!w||seen.has(w.id))return null;seen.add(w.id);
+    return{w,day:Math.min(n,Math.max(1,parseInt(p.day)||1)),time:aiTime(p.time),stay:aiStay(p.stay),transport:aiStr(p.transport,40),why:aiStr(p.why,200),tips:aiStr(p.tips,200)};
+  }).filter(Boolean).sort((a,b)=>a.day-b.day||a.time.localeCompare(b.time));
+  const left=(Array.isArray(r.unscheduled)?r.unscheduled:[]).map(p=>{const w=aiWishes().find(x=>x.id===(p&&p.id));return w?{w,why:aiStr(p.why,200)}:null}).filter(Boolean);
+  let h=r.summary?`<div class="card" style="font-size:14px">${esc(aiStr(r.summary,300))}</div>`:'';
+  let last=0;
+  list.forEach((a,k)=>{
+    if(a.day!==last){last=a.day;h+=`<div class="muted" style="font-size:13px;margin:10px 0 4px"><b>Day ${a.day}　${md(a.day)}</b></div>`}
+    h+=`<label class="card" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-pl="${k}" checked style="width:20px;height:20px;margin-top:2px"><span style="flex:1;min-width:0"><b>${esc(a.time||'--:--')}　${esc(a.w.text)}</b>${a.transport?`<div class="muted" style="font-size:13px">${esc(a.transport)}</div>`:''}${a.why?`<div class="nt">${esc(a.why)}</div>`:''}${a.tips?`<div class="nt">⚠️ ${esc(a.tips)}</div>`:''}</span></label>`;
+  });
+  if(left.length)h+=`<div class="h2"><span>沒有排入</span></div>`+left.map(x=>`<div class="card" style="font-size:14px"><b>${esc(x.w.text)}</b><div class="nt">${esc(x.why)}</div></div>`).join('');
+  h+=list.length?'<button type="button" class="btn pri" id="ai_apply" style="width:100%;margin-top:8px">把勾選的排進行程</button>':'<div class="muted">回覆裡沒有可以排入的口袋景點（已排過的不會重複加）。</div>';
+  $('#aiout').innerHTML=h;
+  if($('#ai_apply'))$('#ai_apply').onclick=()=>{
+    const sel=$$('#aiout [data-pl]:checked').map(c=>list[+c.dataset.pl]);
+    if(!sel.length){toast('請先勾選要排入的地點');return}
+    const done=[];
+    sel.forEach(a=>{
+      const w=S.wish.find(x=>x.id===a.w.id);if(!w||!inPocket(w))return;
+      const rec={id:uid(),day:a.day,time:a.time,place:w.text,transport:a.transport,note:[w.note,a.tips&&'⚠️ '+a.tips].filter(Boolean).join('\n'),mapUrl:w.url||'',status:'tbd',budget:{category:w.category||'其他',amount:w.cost||0,currency:'JPY'}};
+      if(a.stay||w.stay)rec.stay=a.stay||w.stay;
+      if(w.addr)rec.addr=w.addr;
+      if(w.loc)rec.loc=w.loc;
+      S.itinerary.push(rec);w.added=true;w.addedDay=a.day;w.itinId=rec.id;done.push([w.id,rec.id]);
+    });
+    commit();$('#dlg').close();
+    showUndo(`已排入 ${done.length} 個地點`,()=>{
+      done.forEach(([wid,iid])=>{S.itinerary=S.itinerary.filter(i=>i.id!==iid);const x=S.wish.find(y=>y.id===wid);if(x){x.added=false;delete x.itinId;delete x.addedDay}});
+      commit();
+    });
+  };
+}
+/* 行程檢查的回覆：只改勾選項目的時間、停留、交通 */
+function aiShowCheck(r){
+  const list=(Array.isArray(r.issues)?r.issues:[]).map(p=>{
+    const it=S.itinerary.find(i=>i.id===(p&&p.id));if(!it)return null;
+    const set={};
+    const t=aiTime(p.time),st=aiStay(p.stay),tr=aiStr(p.transport,40).trim();
+    if(t&&t!==it.time)set.time=t;
+    if(st&&st!==stayOf(it))set.stay=st;
+    if(tr&&tr!==it.transport)set.transport=tr;
+    return{it,set,level:p.level==='嚴重'?'嚴重':'建議',problem:aiStr(p.problem,300),suggestion:aiStr(p.suggestion,300)};
+  }).filter(Boolean).sort((a,b)=>a.it.day-b.it.day||byTime(a.it,b.it));
+  let h=r.summary?`<div class="card" style="font-size:14px">${esc(aiStr(r.summary,400))}</div>`:'';
+  list.forEach((a,k)=>{
+    const diff=[a.set.time&&`時間 ${a.it.time||'未定'} → ${a.set.time}`,a.set.stay&&`停留 ${stayOf(a.it)} → ${a.set.stay} 分`,a.set.transport&&`交通 → ${a.set.transport}`].filter(Boolean);
+    h+=`<label class="card" style="display:flex;gap:10px;align-items:flex-start">${diff.length?`<input type="checkbox" data-fx="${k}" style="width:20px;height:20px;margin-top:2px">`:''}<span style="flex:1;min-width:0"><b>${a.level==='嚴重'?'🔴':'🟡'} Day ${a.it.day} ${esc(a.it.time||'')}　${esc(a.it.place)}</b><div class="nt">${esc(a.problem)}</div>${a.suggestion?`<div class="nt">💡 ${esc(a.suggestion)}</div>`:''}${diff.length?`<div class="muted" style="font-size:12.5px">${esc(diff.join('；'))}</div>`:''}</span></label>`;
+  });
+  if(!list.length)h+='<div class="muted">AI 沒有指出需要修改的地方。</div>';
+  const can=list.some(a=>Object.keys(a.set).length);
+  if(can)h+='<button type="button" class="btn pri" id="ai_apply" style="width:100%;margin-top:8px">套用勾選的修改</button>';
+  $('#aiout').innerHTML=h;
+  if($('#ai_apply'))$('#ai_apply').onclick=()=>{
+    const sel=$$('#aiout [data-fx]:checked').map(c=>list[+c.dataset.fx]);
+    if(!sel.length){toast('請先勾選要套用的修改');return}
+    const old=sel.map(a=>{const it=S.itinerary.find(i=>i.id===a.it.id);if(!it)return null;const before={id:it.id,time:it.time,stay:it.stay,transport:it.transport};Object.assign(it,a.set);return before}).filter(Boolean);
+    commit();$('#dlg').close();
+    showUndo(`已修改 ${old.length} 項行程`,()=>{
+      old.forEach(b=>{const it=S.itinerary.find(i=>i.id===b.id);if(!it)return;it.time=b.time;it.transport=b.transport;if(b.stay===undefined)delete it.stay;else it.stay=b.stay});
+      commit();
+    });
+  };
+}
 function aiShow(r){
+  if(r&&Array.isArray(r.placements))return aiShowPocket(r);
+  if(r&&Array.isArray(r.issues))return aiShowCheck(r);
   const x=normAi(r);AI.last=x;
   const n=dayCount(),nights=Math.max(1,n-1);
   let h='';
